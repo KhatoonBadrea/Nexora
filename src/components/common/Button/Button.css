@@ -1,0 +1,96 @@
+@property --nx-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.nx-button {
+  --nx-button-radius: 12px;
+  --nx-border-width: 2px;
+border: 1px solid var(--border, rgba(133, 206, 209, 0.22));
+  /* ألوان الثيم الفاتح (لايت) */
+ --nx-aqua-glow: #85CED1;
+  --nx-aqua-core: #EAFFFF;
+  --nx-shadow-ring: rgba(133, 206, 209, 0.35);
+  --nx-shadow-spread: rgba(133, 206, 209, 0.34);
+
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--nx-button-radius);
+  transition:
+    box-shadow 260ms ease,
+    transform 200ms ease;
+}
+
+/* ألوان الثيم الداكن (دارك) */
+:is([data-theme="dark"], .dark) .nx-button {
+  --nx-aqua-glow: #85CED1;
+  --nx-aqua-core: #EAFFFF;
+  --nx-shadow-ring: rgba(133, 206, 209, 0.35);
+  --nx-shadow-spread: rgba(133, 206, 209, 0.34);
+}
+
+/* شريط الإضاءة المتحرك على البوردر فقط (يظهر عند الهوفر) */
+.nx-button::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--nx-border-width) * -1);
+  padding: var(--nx-border-width);
+  border-radius: calc(var(--nx-button-radius) + var(--nx-border-width));
+
+  background: conic-gradient(
+    from var(--nx-border-angle),
+    transparent 0deg 250deg,
+    var(--nx-aqua-glow) 280deg,
+    var(--nx-aqua-core) 298deg,
+    var(--nx-aqua-glow) 318deg,
+    transparent 345deg 360deg
+  );
+
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+/* تفعيل حركة البوردر والـ box-shadow عند الهوفر فقط */
+.nx-button:hover::after,
+.nx-button:focus-visible::after {
+  opacity: 1;
+  animation: nx-border-spin 2.1s linear infinite;
+}
+
+.nx-button:hover,
+.nx-button:focus-visible {
+  box-shadow:
+    0 0 0 1px var(--nx-shadow-ring),
+    0 0 14px var(--nx-shadow-spread),
+    0 6px 18px rgba(11, 20, 37, 0.25);
+}
+
+@keyframes nx-border-spin {
+  to {
+    --nx-border-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-button,
+  .nx-button::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .nx-button:hover::after,
+  .nx-button:focus-visible::after {
+    opacity: 1;
+  }
+}

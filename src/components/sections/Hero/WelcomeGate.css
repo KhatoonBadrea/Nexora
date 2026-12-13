@@ -1,0 +1,9 @@
+/* display: contents adds no box, so sticky navbars and page layout are unaffected. */
+.nxg { display: contents; }
+.nxg__intro { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; grid-template-columns: min(51rem, 92%); background: #fff; }
+.nxg__skip { position: absolute; bottom: 2.5rem; left: 50%; translate: -50% 0; padding: .5em 1.4em; border: 1px solid #d9e2f2; border-radius: 99px; background: none; color: #4a5d80; font: inherit; cursor: pointer; }
+.nxg[data-stage='intro'] > :not(.nxg__intro) { opacity: 0; visibility: hidden; }
+.nxg[data-stage='leaving'] > .nxg__intro { pointer-events: none; animation: nxg-out .4s ease forwards; }
+.nxg[data-stage='leaving'] > :not(.nxg__intro) { animation: nxg-in .4s ease both; }
+@keyframes nxg-out { to { opacity: 0; } }
+@keyframes nxg-in { from { opacity: 0; } }
