@@ -9,10 +9,10 @@
   --nx-border-width: 2px;
 border: 1px solid var(--border, rgba(133, 206, 209, 0.22));
   /* ألوان الثيم الفاتح (لايت) */
- --nx-aqua-glow: #85CED1;
-  --nx-aqua-core: #EAFFFF;
-  --nx-shadow-ring: rgba(133, 206, 209, 0.35);
-  --nx-shadow-spread: rgba(133, 206, 209, 0.34);
+  --nx-aqua-glow: #129bb0;
+  --nx-aqua-core: #0a6d7d;
+  --nx-shadow-ring: rgba(18, 155, 176, 0.22);
+  --nx-shadow-spread: rgba(18, 155, 176, 0.28);
 
   position: relative;
   isolation: isolate;

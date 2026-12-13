@@ -8,6 +8,9 @@
    Nexora Design Tokens
 ================================ */
 
+body {
+  font-family: "Tajawal", sans-serif;
+}
 :root {
   color-scheme: light;
 

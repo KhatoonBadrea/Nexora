@@ -10,6 +10,7 @@ import { useThemeStore } from "../../stores/useThemeStore";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 
 import Button from "../common/Button/Button";
+import Search from "../common/Search/Search";
 
 // Theme Toggle Button
 const ThemeButton = ({ isDark, isArabic, onToggle }) => (
@@ -159,7 +160,8 @@ const Navbar = () => {
           }`}
       >
         {/* Main Navbar */}
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-3">
+
           {/* Logo */}
           <Link
             to="/"
@@ -189,6 +191,11 @@ const Navbar = () => {
             ))}
           </div>
 
+          {/* Desktop Search */}
+          <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+            <Search />
+          </div>
+
           {/* Desktop Actions */}
           <div className="hidden items-center gap-1 lg:flex">
             <LanguageButton
@@ -205,29 +212,32 @@ const Navbar = () => {
             <LoginButton isArabic={isArabic} />
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
-            aria-label={
-              isMenuOpen
-                ? isArabic
-                  ? "إغلاق القائمة"
-                  : "Close menu"
-                : isArabic
-                  ? "فتح القائمة"
-                  : "Open menu"
-            }
-            aria-expanded={isMenuOpen}
-            aria-controls="mobile-navigation"
-            className="flex size-10 shrink-0 items-center justify-center
-                       rounded-full text-text-primary
-                       transition-colors duration-200
-                       hover:bg-light-blue dark:hover:bg-surface-secondary
-                       lg:hidden"
-          >
-            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
+          {/* Mobile Actions: Search + Menu */}
+          <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+            <Search />
+
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-label={
+                isMenuOpen
+                  ? isArabic
+                    ? "إغلاق القائمة"
+                    : "Close menu"
+                  : isArabic
+                    ? "فتح القائمة"
+                    : "Open menu"
+              }
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-navigation"
+              className="flex size-10 shrink-0 items-center justify-center
+                         rounded-full text-text-primary
+                         transition-colors duration-200
+                         hover:bg-light-blue dark:hover:bg-surface-secondary"
+            >
+              {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Dropdown */}

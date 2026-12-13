@@ -10,7 +10,7 @@
   --chip: #172b49; --chip-text: #85ced1;
 }
 .nxh__label { display: inline-block; padding: .45em 1.1em; border-radius: 99px; background: var(--chip); color: var(--chip-text); font-weight: 700; }
-.nxh__title { margin: .35em 0 .25em; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.2; }
+.nxh__title { margin: .35em 0 .25em; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.2 ;font-weight: 700; }
 .nxh__text { max-width: 28em; margin: 0 0 1.6em; font-size: clamp(1.05rem, 1.7vw, 1.25rem); line-height: 1.8; color: var(--sub); }
 .nxh__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .nxh__btn { padding: .8em 1.6em; border: 2px solid var(--primary); border-radius: 12px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
