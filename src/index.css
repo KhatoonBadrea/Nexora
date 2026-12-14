@@ -1,4 +1,3 @@
-
 @import "tailwindcss";
 
 /* Enable dark: utilities using the data-theme attribute */
@@ -14,17 +13,21 @@ body {
 :root {
   color-scheme: light;
 
-  --primary: #0043FE;
-  --navy: #102A56;
-  --light-blue: #E6F0FF;
-  --aqua: #85CED1;
+  --primary: #0043fe;
+  --navy: #102a56;
+  --light-blue: #e6f0ff;
+  --aqua: #85ced1;
+  --powder-blue: #a8d5f6;
+  --teal-twilight: #6ad5db;
+  --cerulean-calm: #3dadda;
+  --midnightblue: #072164;
 
-  --background: #F4F6FA;
-  --surface: #FFFFFF;
-  --surface-secondary: #EAF0F8;
-  --text-primary: #102A56;
-  --text-secondary: #64748B;
-  --border: #DCE5F1;
+  --background: #f4f6fa;
+  --surface: #ffffff;
+  --surface-secondary: #eaf0f8;
+  --text-primary: #102a56;
+  --text-secondary: #64748b;
+  --border: #dce5f1;
 
   --navbar-background: rgb(255 255 255 / 78%);
   --navbar-border: rgb(255 255 255 / 65%);
@@ -40,17 +43,18 @@ body {
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --primary: #4C7DFF;
-  --navy: #0B1425;
-  --light-blue: #1D3556;
-  --aqua: #85CED1;
+  --primary: #4c7dff;
+  --navy: #0b1425;
+  --light-blue: #1d3556;
+  --aqua: #85ced1;
+  --midnightblue: #072164;
 
-  --background: #0B1425;
-  --surface: #172B49;
-  --surface-secondary: #101E33;
-  --text-primary: #F4F7FC;
-  --text-secondary: #B8C9E8;
-  --border: #2A405F;
+  --background: #0b1425;
+  --surface: #172b49;
+  --surface-secondary: #101e33;
+  --text-primary: #f4f7fc;
+  --text-secondary: #b8c9e8;
+  --border: #2a405f;
 
   --navbar-background: rgb(16 30 51 / 82%);
   --navbar-border: rgb(42 64 95 / 75%);
@@ -65,7 +69,8 @@ body {
   --color-navy: var(--navy);
   --color-light-blue: var(--light-blue);
   --color-aqua: var(--aqua);
-
+  --color-teal-twilight: var(--teal-twilight);
+  --color-midnightblue: var(--midnightblue);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-secondary: var(--surface-secondary);
@@ -128,5 +133,21 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@theme {
+  --animate-fade-up: fade-up 600ms ease both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
