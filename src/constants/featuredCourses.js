@@ -1,5 +1,15 @@
 import ui_ux from "../assets/images/ui_ux.png";
-import blue from "../assets/images/blue.png";
+
+// NOTE (course #5): The original entry was an exact duplicate of course #4
+// (Digital Marketing / Lina Mustafa) and used `blue.png` — a color chart —
+// as its cover image. Both issues have been flagged to the project owner.
+// The entry has been removed pending a decision on the correct title, subject,
+// instructor, and cover image for the fifth featured course.
+//
+// ACTION REQUIRED: Provide the correct course data for id: 5
+// (title AR/EN, category AR/EN, instructor, rating, reviews, students,
+//  price, oldPrice, level AR/EN, and a suitable cover image).
+
 export const FEATURED_COURSES = [
   {
     id: 1,
@@ -32,7 +42,7 @@ export const FEATURED_COURSES = [
     price: 39,
     oldPrice: 55,
     level: { ar: "مبتدئ", en: "Beginner" },
-    image:ui_ux
+    image: ui_ux,
   },
   {
     id: 3,
@@ -68,33 +78,4 @@ export const FEATURED_COURSES = [
     image:
       "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=900&q=85",
   },
-  {
-    id: 5,
-    title: {
-      ar: "التسويق الرقمي وصناعة المحتوى",
-      en: "Digital Marketing",
-    },
-    category: { ar: "التسويق", en: "Marketing" },
-    instructor: "Lina Mustafa",
-    rating: 4.7,
-    reviews: 82,
-    students: 760,
-    price: 29,
-    oldPrice: 45,
-    level: { ar: "مبتدئ", en: "Beginner" },
-    image:blue  },
 ];
-
-
-
-// <h2
-//             className="
-//               mt-5 flex w-full items-center justify-center text-center
-//               text-3xl font-extrabold leading-tight
-//               text-text-primary md:text-4xl lg:text-5xl
-//             "
-//           >
-//             {isArabic
-//               ? "اكتشف دوراتنا المميزة"
-//               : "Explore Our Featured Courses"}
-//           </h2>

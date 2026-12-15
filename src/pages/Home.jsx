@@ -1,5 +1,5 @@
-import FeaturedCourses from "./components/sections/FeaturedCourses/FeaturedCourses";
-import FeaturedCourses from "./components/sections/Hero/HeroSection";
+import FeaturedCourses from "../components/sections/FeaturedCourses/FeaturedCourses";
+import HeroSection from "../components/sections/Hero/HeroSection";
 
 export default function Home() {
   return (

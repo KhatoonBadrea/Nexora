@@ -19,8 +19,10 @@ body {
   --aqua: #85ced1;
   --powder-blue: #a8d5f6;
   /*--teal-twilight: #6ad5db;
-  --cerulean-calm: #3dadda;
-  --midnightblue: #072164;*/
+  --cerulean-calm: #3dadda;*/
+
+  --badge-bg: #102a56;
+  --badge-text: #ffffff;
 
   --background: #f4f6fa;
   --surface: #ffffff;
@@ -47,7 +49,8 @@ body {
   --navy: #0b1425;
   --light-blue: #1d3556;
   --aqua: #85ced1;
-  --midnightblue: #072164;
+  --badge-bg: #0b1425;
+  --badge-text: #f4f7fc;
 
   --background: #0b1425;
   --surface: #172b49;
@@ -70,7 +73,8 @@ body {
   --color-light-blue: var(--light-blue);
   --color-aqua: var(--aqua);
   --color-teal-twilight: var(--teal-twilight);
-  --color-midnightblue: var(--midnightblue);
+  --color-badge-bg: var(--badge-bg);
+  --color-badge-text: var(--badge-text);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-secondary: var(--surface-secondary);
@@ -93,6 +97,10 @@ body {
 
 html {
   scroll-behavior: smooth;
+  /* Reserve scrollbar space so content width never changes when a scrollbar
+     appears. Without this, the 15px scrollbar gutter shifts all content 7.5px
+     left of the visual centre, which is especially visible in RTL layouts. */
+  scrollbar-gutter: stable;
 }
 
 body {

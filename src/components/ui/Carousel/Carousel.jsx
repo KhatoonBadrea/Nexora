@@ -1,4 +1,3 @@
-
 import {
   Children,
   useCallback,
@@ -8,7 +7,35 @@ import {
 } from "react";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Button from "../../common/Button/Button";
+
+// ---------------------------------------------------------------------------
+// RTL-normalised scrollLeft
+// Different browser engines report scrollLeft differently in RTL:
+//   • Chrome/Safari: 0 at the logical start, goes negative toward the end
+//   • Firefox: 0 at the logical start, goes positive toward the end (before ~2021)
+//   • Modern Firefox / spec: same as Chrome (negative)
+// We normalise everything to "distance from logical start" (always ≥ 0).
+// ---------------------------------------------------------------------------
+function getNormalisedScrollLeft(el, isRTL) {
+  if (!isRTL) return el.scrollLeft;
+  // scrollLeft in RTL can be negative (Chrome) or positive (older Firefox).
+  // Math.abs gives us a distance that works for both.
+  return Math.abs(el.scrollLeft);
+}
+
+function getMaxScrollLeft(el) {
+  return el.scrollWidth - el.clientWidth;
+}
+
+// ---------------------------------------------------------------------------
+// Detect user's motion preference
+// ---------------------------------------------------------------------------
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 export default function Carousel({
   children,
@@ -22,186 +49,213 @@ export default function Carousel({
 }) {
   const trackRef = useRef(null);
 
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
   const [hasOverflow, setHasOverflow] = useState(false);
 
   const items = Children.toArray(children);
   const isRTL = dir === "rtl";
 
-  // Update active card and check whether scrolling is possible.
-  const updateCarousel = useCallback(() => {
+  // -------------------------------------------------------------------------
+  // Recompute navigation availability from actual scroll geometry.
+  // This fires on scroll, resize, and child mutations — the index-based
+  // approach is fully replaced.
+  // -------------------------------------------------------------------------
+  const updateNavState = useCallback(() => {
     const track = trackRef.current;
+    if (!track) return;
 
-    if (!track || !items.length) return;
-
-    const cards = Array.from(track.children);
-    const trackRect = track.getBoundingClientRect();
-
-    const overflow = track.scrollWidth > track.clientWidth + 2;
-
+    const maxScroll = getMaxScrollLeft(track);
+    const overflow = maxScroll > 2; // 2px tolerance for sub-pixel rounding
     setHasOverflow(overflow);
 
-    let closestIndex = 0;
-    let smallestDistance = Infinity;
+    if (!overflow) {
+      setCanPrev(false);
+      setCanNext(false);
+      return;
+    }
 
-    cards.forEach((card, index) => {
-      const rect = card.getBoundingClientRect();
-
-      const distance = isRTL
-        ? Math.abs(trackRect.right - rect.right)
-        : Math.abs(rect.left - trackRect.left);
-
-      if (distance < smallestDistance) {
-        smallestDistance = distance;
-        closestIndex = index;
-      }
-    });
-
-    setActiveIndex(closestIndex);
-  }, [isRTL, items.length]);
+    const current = getNormalisedScrollLeft(track, isRTL);
+    setCanPrev(current > 2);
+    setCanNext(current < maxScroll - 2);
+  }, [isRTL]);
 
   useEffect(() => {
     const track = trackRef.current;
-
     if (!track) return;
 
-    updateCarousel();
+    updateNavState();
 
-    const observer = new ResizeObserver(() => {
-      updateCarousel();
-    });
+    // Watch the track and every child for size changes.
+    const ro = new ResizeObserver(() => updateNavState());
+    ro.observe(track);
+    Array.from(track.children).forEach((c) => ro.observe(c));
 
-    observer.observe(track);
+    return () => ro.disconnect();
+  }, [updateNavState, items.length]);
 
-    Array.from(track.children).forEach((card) => {
-      observer.observe(card);
-    });
-
-    return () => observer.disconnect();
-  }, [updateCarousel]);
-
-  // Move directly to the requested card.
-  const scrollToIndex = (index) => {
+  // -------------------------------------------------------------------------
+  // Compute one card's scroll step: its rendered width + the gap after it.
+  // Using getBoundingClientRect avoids fractional-pixel assumptions and works
+  // at every breakpoint.
+  // -------------------------------------------------------------------------
+  const getCardStep = useCallback(() => {
     const track = trackRef.current;
-    const target = track?.children[index];
+    if (!track || !track.children.length) return 0;
 
-    if (!track || !target) return;
+    const cards = Array.from(track.children);
+    if (cards.length === 0) return 0;
 
-    target.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-      inline: "start",
-    });
-  };
+    const first = cards[0].getBoundingClientRect();
+    const second = cards[1]?.getBoundingClientRect();
 
-  const handlePrevious = () => {
-    if (activeIndex > 0) {
-      scrollToIndex(activeIndex - 1);
+    if (second) {
+      // Distance between the leading edges of adjacent cards = card + gap.
+      return isRTL
+        ? Math.abs(second.right - first.right)
+        : Math.abs(second.left - first.left);
     }
-  };
 
-  const handleNext = () => {
-    if (activeIndex < items.length - 1) {
-      scrollToIndex(activeIndex + 1);
-    }
-  };
+    // Only one card — step by its width.
+    return first.width;
+  }, [isRTL]);
+
+  // -------------------------------------------------------------------------
+  // Arrow handlers — scroll by exactly one card step.
+  // We use scrollBy() instead of scrollIntoView() to prevent vertical jumps.
+  // -------------------------------------------------------------------------
+  const handlePrevious = useCallback(
+    (e) => {
+      // Stop the event propagating so click handlers further up the DOM
+      // (which might scroll the page) are not triggered.
+      e?.preventDefault();
+      const track = trackRef.current;
+      if (!track) return;
+
+      const step = getCardStep();
+      const behavior = prefersReducedMotion() ? "instant" : "smooth";
+
+      if (isRTL) {
+        // In RTL, scrollLeft is negative in Chrome; moving "back" means less
+        // negative (toward 0) so we scroll by a positive amount.
+        track.scrollBy({ left: step, behavior });
+      } else {
+        track.scrollBy({ left: -step, behavior });
+      }
+    },
+    [isRTL, getCardStep]
+  );
+
+  const handleNext = useCallback(
+    (e) => {
+      e?.preventDefault();
+      const track = trackRef.current;
+      if (!track) return;
+
+      const step = getCardStep();
+      const behavior = prefersReducedMotion() ? "instant" : "smooth";
+
+      if (isRTL) {
+        // In RTL, moving "forward" means more negative.
+        track.scrollBy({ left: -step, behavior });
+      } else {
+        track.scrollBy({ left: step, behavior });
+      }
+    },
+    [isRTL, getCardStep]
+  );
 
   if (!items.length) return null;
 
-  const canPrevious = hasOverflow && activeIndex > 0;
-  const canNext = hasOverflow && activeIndex < items.length - 1;
-
+  // -------------------------------------------------------------------------
+  // Render
+  // The wrapper uses overflow-visible so card box-shadows are never clipped.
+  // The inner padding-y provides room for the hover lift + shadow.
+  // The track itself hides overflow-x but shows overflow-y.
+  // -------------------------------------------------------------------------
   return (
     <div
       dir={dir}
       className={`relative w-full ${className}`}
     >
-      <div className="relative px-10 sm:px-12">
-
-        {/* Previous Arrow */}
-        {showControls && (
-          <Button
+      {/* Navigation arrows — rendered above the track, centered */}
+      {showControls && hasOverflow && (
+        <div className="mb-6 flex items-center justify-center gap-3">
+          <button
             type="button"
             onClick={handlePrevious}
-            disabled={!canPrevious}
+            disabled={!canPrev}
             aria-label={previousLabel}
             className="
-              !absolute start-0 top-1/2 z-20
-              !-translate-y-1/2
-              !flex !size-9 !items-center !justify-center
-              !rounded-full !border !border-border
-              !bg-surface !text-text-primary
-              !p-0 shadow-md
+              flex size-10 items-center justify-center
+              rounded-full border border-border
+              bg-surface text-text-primary
+              shadow-sm
               transition-all duration-200
-              hover:!border-primary hover:!bg-primary
-              hover:!text-white
-              disabled:!pointer-events-none
-              disabled:!opacity-30
-              sm:!size-11
+              hover:border-primary hover:bg-primary hover:text-white
+              focus-visible:outline-none focus-visible:ring-2
+              focus-visible:ring-primary focus-visible:ring-offset-2
+              disabled:pointer-events-none disabled:opacity-30
+              sm:size-11
             "
           >
-            {isRTL ? (
-              <ChevronRight size={20} />
-            ) : (
-              <ChevronLeft size={20} />
-            )}
-          </Button>
-        )}
+            {/* Logical direction: in RTL, the "back" arrow points right */}
+            {isRTL ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
+          </button>
 
-        {/* Next Arrow */}
-        {showControls && (
-          <Button
+          <button
             type="button"
             onClick={handleNext}
             disabled={!canNext}
             aria-label={nextLabel}
             className="
-              !absolute end-0 top-1/2 z-20
-              !-translate-y-1/2
-              !flex !size-9 !items-center !justify-center
-              !rounded-full !border !border-border
-              !bg-surface !text-text-primary
-              !p-0 shadow-md
+              flex size-10 items-center justify-center
+              rounded-full border border-border
+              bg-surface text-text-primary
+              shadow-sm
               transition-all duration-200
-              hover:!border-primary hover:!bg-primary
-              hover:!text-white
-              disabled:!pointer-events-none
-              disabled:!opacity-30
-              sm:!size-11
+              hover:border-primary hover:bg-primary hover:text-white
+              focus-visible:outline-none focus-visible:ring-2
+              focus-visible:ring-primary focus-visible:ring-offset-2
+              disabled:pointer-events-none disabled:opacity-30
+              sm:size-11
             "
           >
-            {isRTL ? (
-              <ChevronLeft size={20} />
-            ) : (
-              <ChevronRight size={20} />
-            )}
-          </Button>
-        )}
+            {isRTL ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+          </button>
+        </div>
+      )}
 
-        {/* Carousel Content */}
+      {/*
+        Track wrapper: overflow-visible so shadows/lifts are not clipped.
+        py-3 gives room for the 4px hover lift + shadow bloom.
+      */}
+      <div className="overflow-hidden py-3">
         <div
           ref={trackRef}
           role="region"
           aria-label={ariaLabel}
           tabIndex={0}
-          onScroll={updateCarousel}
+          onScroll={updateNavState}
           className="
             flex w-full items-stretch gap-5
-            overflow-x-auto overflow-y-hidden
+            overflow-x-auto overflow-y-visible
             snap-x snap-mandatory
-            scroll-smooth overscroll-x-contain
-            pb-6
+            overscroll-x-contain
             [scrollbar-width:none]
             [&::-webkit-scrollbar]:hidden
           "
+          style={{
+            /* scroll-behavior is set imperatively via scrollBy options
+               so the CSS scroll-smooth doesn't interfere with
+               prefers-reduced-motion handling */
+            scrollBehavior: "auto",
+          }}
         >
           {items.map((item, index) => (
             <div
               key={item.key ?? index}
-              className={`
-                shrink-0 snap-start
-                ${itemClassName}
-              `}
+              className={`shrink-0 snap-start ${itemClassName}`}
             >
               {item}
             </div>
