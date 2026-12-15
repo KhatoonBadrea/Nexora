@@ -10,7 +10,7 @@ const CONTENT = {
     text: "اكتشف مهارات جديدة، وتعلّم من خبراء، وحوّل طموحاتك إلى إنجازات حقيقية.",
     primary: "استكشف الدورات",
     secondary: "اكتشف Nexora",
-    art: "لابتوب عليه لوحة تعلّم، مع قبعة تخرّج وكتب",
+    art: "لابتوب تعليمي تحيط به قبعة تخرج وكتاب مفتوح وأيقونات تعليمية ومسارات ضوئية",
   },
   en: {
     welcome: "Welcome to Nexora",
@@ -18,7 +18,7 @@ const CONTENT = {
     text: "Discover new skills, explore expert-led courses, and turn your ambitions into real achievements.",
     primary: "Explore Courses",
     secondary: "Discover Nexora",
-    art: "A laptop with a learning dashboard, a graduation cap and books",
+    art: "An educational laptop surrounded by a graduation cap, an open book, learning icons and glowing orbit trails",
   },
 };
 

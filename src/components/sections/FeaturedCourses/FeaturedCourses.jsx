@@ -15,6 +15,7 @@ export default function FeaturedCourses({ isLoading = false }) {
 
   return (
     <section
+      lang={language}
       dir={isArabic ? "rtl" : "ltr"}
       className="
         relative isolate overflow-hidden
@@ -43,7 +44,6 @@ export default function FeaturedCourses({ isLoading = false }) {
         {/* ── Section header ──────────────────────────────────────── */}
         <header
           dir={isArabic ? "rtl" : "ltr"}
-          style={{ textAlign: "center" }}
           className="mx-auto mb-10 flex w-full max-w-2xl flex-col items-center justify-center text-center md:mb-12"
         >
           {/* Badge — no letter-spacing in Arabic */}
@@ -58,13 +58,11 @@ export default function FeaturedCourses({ isLoading = false }) {
             {isArabic ? "دورات مختارة بعناية" : "HANDPICKED COURSES"}
           </span>
 
-          {/* Heading — plain block element, no flex */}
           <h2
             className="
-              mt-5 w-full text-center text-3xl font-extrabold leading-tight
-              text-text-primary md:text-4xl lg:text-5xl
+              mt-5 w-full text-center text-3xl font-bold leading-tight
+              text-text-primary md:text-4xl lg:text-[2.5rem]
             "
-            style={{ textAlign: "center", direction: isArabic ? "rtl" : "ltr" }}
           >
             {isArabic
               ? "اكتشف دوراتنا المميزة"
@@ -73,10 +71,9 @@ export default function FeaturedCourses({ isLoading = false }) {
 
           <p
             className="
-              mx-auto mt-4 w-full max-w-xl text-center text-sm leading-8
-              text-text-secondary md:text-base
+              mx-auto mt-4 w-full max-w-xl text-center text-[0.9375rem]
+              leading-relaxed text-text-secondary md:text-base
             "
-            style={{ textAlign: "center", direction: isArabic ? "rtl" : "ltr" }}
           >
             {isArabic
               ? "ابدأ رحلتك التعليمية وطوّر مهاراتك مع مجموعة مختارة من أفضل دوراتنا."

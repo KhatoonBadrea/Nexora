@@ -1,32 +1,14 @@
-import { BrowserRouter } from "react-router-dom";
-
-import MainLayout from "./layouts/MainLayout";
-import HeroSection from "./components/sections/Hero/HeroSection";
-import FeaturedCourses from "./components/sections/FeaturedCourses/FeaturedCourses";
-import WelcomeGate from "./components/sections/Hero/WelcomeGate";
-import SkeletonProvider from "./components/ui/Skeleton/SkeletonProvider";
-import { useLanguageStore } from "./stores/useLanguageStore";
-
-function HomePage() {
-  const language = useLanguageStore((state) => state.language);
-
-  return (
-    <SkeletonProvider>
-      <WelcomeGate skipLabel={language === "ar" ? "تخطي" : "Skip"}>
-        <MainLayout>
-          <HeroSection lang={language} />
-
-          <FeaturedCourses />
-        </MainLayout>
-      </WelcomeGate>
-    </SkeletonProvider>
-  );
-}
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import HomePage from "./pages/HomePage";
+import CoursesPage from "./pages/CoursesPage";
 
 export default function App() {
   return (
     <BrowserRouter>
-      <HomePage />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/courses" element={<CoursesPage />} />
+      </Routes>
     </BrowserRouter>
   );
 }

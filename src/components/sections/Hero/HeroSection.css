@@ -1,59 +1,102 @@
 .nxh {
-  --bg: #f4f6fa; --text: #102a56; --sub: #4a5d80; --primary: #0043fe;
-  --chip: #e6f0ff; --chip-text: #0043fe;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 3%; align-items: center;
-  box-sizing: border-box; min-height: clamp(32rem, 88vh, 44rem); padding: 2rem 6%;
-  background: var(--bg); color: var(--text);
+  --bg: #f4f6fa;
+  --text: #102a56;
+  --sub: #4a5d80;
+  --primary: #0043fe;
+  --chip: #e6f0ff;
+  --chip-text: #0043fe;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 3%;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: clamp(32rem, 88vh, 44rem);
+  padding: 2rem 6%;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
 }
+
 :is(.dark, [data-theme='dark']) .nxh {
-  --bg: #0b1425; --text: #f4f7fc; --sub: #b8c9e8; --primary: #4c7dff;
-  --chip: #172b49; --chip-text: #85ced1;
+  --bg: #0b1425;
+  --text: #f4f7fc;
+  --sub: #b8c9e8;
+  --primary: #4c7dff;
+  --chip: #172b49;
+  --chip-text: #85ced1;
 }
+
 .nxh__label { display: inline-block; padding: .45em 1.1em; border-radius: 99px; background: var(--chip); color: var(--chip-text); font-weight: 700; }
-.nxh__title { margin: .35em 0 .25em; font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.2 ;font-weight: 700; }
-.nxh__text { max-width: 28em; margin: 0 0 1.6em; font-size: clamp(1.05rem, 1.7vw, 1.25rem); line-height: 1.8; color: var(--sub); }
+.nxh__title { margin: .35em 0 .25em; font-size: clamp(2rem, 4.6vw, 3.5rem); line-height: 1.2; font-weight: 700; }
+.nxh__text { max-width: 28em; margin: 0 0 1.6em; font-size: clamp(1rem, 1.5vw, 1.125rem); line-height: 1.75; color: var(--sub); }
 .nxh__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .nxh__btn { padding: .8em 1.6em; border: 2px solid var(--primary); border-radius: 12px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .nxh__btn--ghost { background: transparent; color: var(--primary); }
 
-.nxh-art { position: relative; direction: ltr; width: 100%; max-width: 44rem; margin: auto; aspect-ratio: 8 / 7; }
+.nxh-art { position: relative; isolation: isolate; direction: ltr; width: 100%; max-width: 44rem; margin: auto; aspect-ratio: 7 / 6; }
 .nxh-defs { position: absolute; width: 0; height: 0; }
 .nxh-layer, .nxh-layer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .nxh-layer svg { overflow: visible; }
-:is(.dark, [data-theme='dark']) #nxh-bg stop:nth-child(1) { stop-color: #2a405f; }
-:is(.dark, [data-theme='dark']) #nxh-bg stop:nth-child(2) { stop-color: #172b49; }
-:is(.dark, [data-theme='dark']) #nxh-bg stop:nth-child(3) { stop-color: #0b1425; }
+.nxh-layer { pointer-events: none; }
 
-/* Staggered entrance, plays once. */
-.nxh-item, .nxh-layer { animation: nxh-in .6s cubic-bezier(.22, 1, .36, 1) both; animation-delay: var(--d, 0s); }
-.nxh__title { --d: .08s; } .nxh__text { --d: .16s; } .nxh__actions { --d: .24s; }
-.nxh-layer--laptop { --d: .1s; } .nxh-layer--books { --d: .2s; } .nxh-layer--cap { --d: .32s; }
-.nxh-layer--code { --d: .44s; } .nxh-layer--design { --d: .52s; } .nxh-layer--growth { --d: .6s; }
-.nxh-ring { animation: nxh-ring 1.2s .5s ease-out both; }
-.nxh-bar, .nxh-prog { transform-box: fill-box; transform-origin: left; animation: nxh-grow 1s .7s ease-out both; }
-
-/* The only motion that continues: a slow float. */
-.nxh-layer--laptop svg { --a: .1%; }
-.nxh-layer--cap svg { --a: .55%; }
-.nxh-layer--code svg, .nxh-layer--design svg, .nxh-layer--growth svg { --a: .7%; }
-.nxh-layer--design svg { --lag: -.5s; } .nxh-layer--growth svg { --lag: -1s; }
-.nxh-layer:is(.nxh-layer--laptop, .nxh-layer--cap, .nxh-layer--code, .nxh-layer--design, .nxh-layer--growth) svg {
-  animation: nxh-float 2s var(--lag, 0s) ease-in-out infinite alternate;
+/* Entrance: background first, then the main objects and floating subject cards. */
+.nxh__label, .nxh__title, .nxh__text, .nxh__actions,
+.nxh-layer--platform, .nxh-layer--laptop, .nxh-layer--cap,
+.nxh-layer--book, .nxh-layer--code, .nxh-layer--analytics, .nxh-layer--ai {
+  animation: nxh-enter .8s cubic-bezier(.2,.8,.2,1) both;
 }
+.nxh__label { animation-delay: .08s; }
+.nxh__title { animation-delay: .16s; }
+.nxh__text { animation-delay: .24s; }
+.nxh__actions { animation-delay: .32s; }
+.nxh-layer--platform { animation-delay: .12s; }
+.nxh-layer--laptop { animation-delay: .22s; }
+.nxh-layer--cap { animation-delay: .38s; }
+.nxh-layer--book { animation-delay: .48s; }
+.nxh-layer--code { animation-delay: .56s; }
+.nxh-layer--analytics { animation-delay: .64s; }
+.nxh-layer--ai { animation-delay: .72s; }
 
-/* Hold everything while the welcome intro is on screen. */
-.nxg[data-stage='intro'] :is(.nxh-item, .nxh-layer, .nxh-ring, .nxh-bar, .nxh-prog) { animation: none; opacity: 0; }
+/* Separate, restrained motion for each object. */
+.nxh-laptop-float { transform-box: fill-box; transform-origin: 50% 55%; animation: nxh-laptop-float 6s ease-in-out infinite; }
+.nxh-cap-float { transform-box: fill-box; transform-origin: 50% 80%; animation: nxh-cap-float 5.2s ease-in-out infinite; }
+.nxh-book-float { transform-box: fill-box; transform-origin: 50% 75%; animation: nxh-book-float 5.8s ease-in-out infinite; }
+.nxh-card-float--one { animation: nxh-card-one 5.4s ease-in-out infinite; }
+.nxh-card-float--two { animation: nxh-card-two 6s -1.7s ease-in-out infinite; }
+.nxh-card-float--three { animation: nxh-card-three 5.6s -2.2s ease-in-out infinite; }
+.nxh-platform-glow { animation: nxh-platform-glow 3.8s ease-in-out infinite; }
+.nxh-orbit-glint { stroke-dasharray: 92 1100; stroke-dashoffset: 0; animation: nxh-orbit-glint 7s linear infinite; }
+.nxh-orbit-sweep { stroke-dasharray: 42 650; animation: nxh-orbit-sweep 5.5s ease-in-out infinite; }
+.nxh-particle { filter: drop-shadow(0 0 5px rgb(83 205 226 / 32%)); }
+.nxh-particle--a { animation: nxh-particle-a 4.8s ease-in-out infinite; }
+.nxh-particle--b { animation: nxh-particle-b 5.5s ease-in-out infinite; }
+.nxh-particle--c { animation: nxh-particle-a 6.2s -2s ease-in-out infinite; }
+.nxh-particle--d { animation: nxh-particle-b 4.6s -1s ease-in-out infinite; }
+.nxh-particle--e { animation: nxh-particle-a 5.8s -3s ease-in-out infinite; }
 
-@keyframes nxh-in { from { opacity: 0; translate: 0 18px; } }
-@keyframes nxh-ring { from { stroke-dasharray: 0 158; } }
-@keyframes nxh-grow { from { scale: 0 1; } }
-@keyframes nxh-float { from { translate: 0 calc(var(--a) * -1); } to { translate: 0 var(--a); } }
+@keyframes nxh-enter { from { opacity: 0; translate: 0 20px; } to { opacity: 1; translate: 0 0; } }
+@keyframes nxh-laptop-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes nxh-cap-float { 0%,100% { translate: 0 0; rotate: -1deg; } 50% { translate: 0 -10px; rotate: 1deg; } }
+@keyframes nxh-book-float { 0%,100% { translate: 0 0; rotate: -.5deg; } 50% { translate: 0 -8px; rotate: .8deg; } }
+@keyframes nxh-card-one { 0%,100% { translate: 0 0; rotate: -1deg; } 50% { translate: -3px -7px; rotate: .5deg; } }
+@keyframes nxh-card-two { 0%,100% { translate: 0 0; rotate: .5deg; } 50% { translate: 2px -8px; rotate: -1deg; } }
+@keyframes nxh-card-three { 0%,100% { translate: 0 0; rotate: 1deg; } 50% { translate: 3px -7px; rotate: -.5deg; } }
+@keyframes nxh-platform-glow { 0%,100% { opacity: .42; stroke-width: 2.5; } 50% { opacity: .95; stroke-width: 4.5; } }
+@keyframes nxh-orbit-glint { to { stroke-dashoffset: -1192; } }
+@keyframes nxh-orbit-sweep { 0%,10% { stroke-dashoffset: 700; opacity: 0; } 35% { opacity: .95; } 75%,100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nxh-particle-a { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes nxh-particle-b { 0%,100% { translate: 0 0; } 50% { translate: 3px 6px; } }
 
+@media (max-width: 900px) {
+  .nxh { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2%; padding-inline: 4%; }
+  .nxh-art { max-width: 39rem; }
+}
 @media (max-width: 700px) {
   .nxh { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 2.25rem 1.25rem; text-align: center; }
   .nxh__text { margin-inline: auto; }
   .nxh__actions { justify-content: center; }
+  .nxh-art { width: min(100%, 34rem); margin-top: 1.25rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nxh *, .nxh *::before { animation: none !important; }
+  .nxh *, .nxh *::before, .nxh *::after { animation: none !important; transition: none !important; }
 }

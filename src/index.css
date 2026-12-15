@@ -6,11 +6,9 @@
 /* ================================
    Nexora Design Tokens
 ================================ */
-
-body {
-  font-family: "Tajawal", sans-serif;
-}
 :root {
+  --font-arabic: "Tajawal", sans-serif;
+  --font-english: "Nunito Sans", sans-serif;
   color-scheme: light;
 
   --primary: #0043fe;
@@ -34,8 +32,6 @@ body {
   --navbar-background: rgb(255 255 255 / 78%);
   --navbar-border: rgb(255 255 255 / 65%);
 
-  --font-arabic: "Tajawal", sans-serif;
-  --font-english: "Inter", sans-serif;
 }
 
 /* ================================
@@ -109,6 +105,7 @@ body {
   background-color: var(--background);
   color: var(--text-primary);
   font-family: var(--font-arabic);
+  line-height: 1.5;
   transition:
     background-color 250ms ease,
     color 250ms ease;

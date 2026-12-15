@@ -1,90 +1,21 @@
+import { FEATURED_COURSES } from "./featuredCourses";
 
-export const MOCK_COURSES = [
-  {
-    id: 1,
-    title: {
-      ar: "أساسيات تطوير الويب",
-      en: "Web Development Fundamentals",
-    },
-    category: {
-      ar: "تطوير الويب",
-      en: "Web Development",
-    },
-    instructor: "Ahmed",
-    level: {
-      ar: "مبتدئ",
-      en: "Beginner",
-    },
-  },
-  {
-    id: 2,
-    title: {
-      ar: "إتقان JavaScript",
-      en: "Mastering JavaScript",
-    },
-    category: {
-      ar: "برمجة",
-      en: "Programming",
-    },
-    instructor: "Mohammed",
-    level: {
-      ar: "متوسط",
-      en: "Intermediate",
-    },
-  },
-  {
-    id: 3,
-    title: {
-      ar: "تصميم واجهات المستخدم UI/UX",
-      en: "UI/UX Design",
-    },
-    category: {
-      ar: "التصميم",
-      en: "Design",
-    },
-    instructor: "Sara",
-    level: {
-      ar: "مبتدئ",
-      en: "Beginner",
-    },
-  },
-  {
-    id: 4,
-    title: {
-      ar: "تطوير تطبيقات React",
-      en: "React Development",
-    },
-    category: {
-      ar: "تطوير الواجهات",
-      en: "Frontend Development",
-    },
-    instructor: "Omar",
-    level: {
-      ar: "متقدم",
-      en: "Advanced",
-    },
-  },
-  {
-    id: 5,
-    title: {
-      ar: "قواعد بيانات SQL",
-      en: "SQL Databases",
-    },
-    category: {
-      ar: "قواعد البيانات",
-      en: "Databases",
-    },
-    instructor: "Lina",
-    level: {
-      ar: "متوسط",
-      en: "Intermediate",
-    },
-  },
-];
+// Keep Navbar search and the Courses catalog connected to one source of truth.
+export const MOCK_COURSES = FEATURED_COURSES;
 
 export const POPULAR_SEARCHES = {
-  ar: ["JavaScript", "React", "تصميم UI/UX", "تطوير الويب"],
-  en: ["JavaScript", "React", "UI/UX Design", "Web Development"],
+  ar: [
+    "تطوير تطبيقات الويب",
+    "تصميم واجهات وتجربة المستخدم",
+    "تحليل البيانات",
+    "التسويق الرقمي",
+  ],
+  en: [
+    "Web Development",
+    "UI/UX Design",
+    "Data Analytics",
+    "Digital Marketing",
+  ],
 };
 
 export const SEARCH_CONTENT = {
@@ -102,7 +33,6 @@ export const SEARCH_CONTENT = {
     startVoice: "البحث الصوتي",
     keyboardHint: "للبحث اضغط",
   },
-
   en: {
     placeholder: "Search for a course or skill...",
     results: "Search Results",

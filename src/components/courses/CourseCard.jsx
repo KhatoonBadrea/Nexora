@@ -21,6 +21,7 @@ export default function CourseCard({ course, language, isArabic }) {
   return (
     <Link
       to={`/courses/${course.id}`}
+      lang={language}
       className="
         group flex h-full flex-col overflow-hidden
         rounded-2xl border border-border bg-surface
@@ -50,7 +51,7 @@ export default function CourseCard({ course, language, isArabic }) {
           className="
             absolute start-3 top-3 rounded-full
             bg-badge-bg px-3 py-1.5
-            text-xs font-bold text-badge-text
+            text-xs font-semibold text-badge-text
           "
         >
           {category}
@@ -84,7 +85,7 @@ export default function CourseCard({ course, language, isArabic }) {
         {/* Title */}
         <h3
           className="
-            mt-3 min-h-14 text-lg font-bold leading-relaxed
+            mt-3 min-h-14 text-base font-semibold leading-7
             text-text-primary transition-colors
             group-hover:text-primary
           "
@@ -118,7 +119,7 @@ export default function CourseCard({ course, language, isArabic }) {
           "
         >
           <div className="flex items-center gap-2">
-            <span className="text-xl font-extrabold text-primary">
+            <span className="text-lg font-bold text-primary">
               ${course.price}
             </span>
 
@@ -133,7 +134,7 @@ export default function CourseCard({ course, language, isArabic }) {
             className="
               inline-flex items-center gap-2
               rounded-lg bg-primary px-3 py-2
-              text-sm font-bold text-white
+              text-sm font-semibold text-white
               transition-all duration-200
               group-hover:bg-navy
             "
