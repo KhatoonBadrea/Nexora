@@ -1,232 +1,246 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import laptopImg from '../../../assets/laptop.webp';
+import bookImg from '../../../assets/book.webp';
+import codeImg from '../../../assets/code.webp';
+import analyticsImg from '../../../assets/analytics.webp';
+import reactImg from '../../../assets/react.webp';
 import './HeroIllustration.css';
 
-/* ---------- geometry helpers (perspective quads: TL, TR, BR, BL) ---------- */
-const bil = (q, u, v) => {
-  const tx = q[0][0] + (q[1][0] - q[0][0]) * u, ty = q[0][1] + (q[1][1] - q[0][1]) * u;
-  const bx = q[3][0] + (q[2][0] - q[3][0]) * u, by = q[3][1] + (q[2][1] - q[3][1]) * u;
-  return [tx + (bx - tx) * v, ty + (by - ty) * v];
-};
-const sub = (q, u0, u1, v0, v1) => [bil(q, u0, v0), bil(q, u1, v0), bil(q, u1, v1), bil(q, u0, v1)];
-const pts = (q) => q.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
+/* ---------- Solar system: the laptop is the sun, the orbs are planets ---------- */
+const CENTER = { x: 415, y: 482 };
+const TILT = -10;
+const TAIL = 0.13; // comet tail length (fraction of one orbit)
 
-const SCREEN = [[150, 238], [356, 262], [356, 384], [146, 366]]; // bottom edge = hinge
-const BASE = [[146, 366], [356, 384], [452, 440], [92, 420]];   // back edge = hinge
-const INNER = sub(SCREEN, 0.045, 0.955, 0.055, 0.935);
-
-const KEY_ROWS = 4, KEY_COLS = 11;
-const KEYS = Array.from({ length: KEY_ROWS }, (_, r) =>
-  Array.from({ length: KEY_COLS }, (_, c) => {
-    const u0 = 0.08 + (c / KEY_COLS) * 0.84, v0 = 0.1 + r * 0.115;
-    return pts(sub(BASE, u0, u0 + 0.84 / KEY_COLS - 0.012, v0, v0 + 0.085));
-  })
-).flat();
-
-/* ---------- orbit definitions (real paths; particles follow them) ---------- */
-const ORBITS = [
-  { id: 'a', d: 'M 40 408 A 222 58 0 1 1 484 408 A 222 58 0 1 1 40 408', rot: -6, delay: 1.3, pulse: 7, parts: [[9, 0], [9, -4.5]] },
-  { id: 'b', d: 'M 70 372 A 190 74 0 1 1 450 372 A 190 74 0 1 1 70 372', rot: 14, delay: 1.6, pulse: 9, parts: [[12, -3]] },
-  { id: 'c', d: 'M 96 440 A 168 34 0 1 1 432 440 A 168 34 0 1 1 96 440', rot: 0, delay: 1.9, pulse: 6, parts: [[7, -2]] },
+// Inner planets are faster. phase = starting position (0 to 1).
+const PLANETS = [
+  { rx: 222, ry: 70, r: 7, tone: 'blue', dur: 7, phase: 0.1 },
+  { rx: 259, ry: 90, r: 10, tone: 'cyan', dur: 8.5, phase: 0.62 },
+  { rx: 296, ry: 110, r: 8, tone: 'royal', dur: 10, phase: 0.3 },
+  { rx: 333, ry: 131, r: 12, tone: 'sky', dur: 11.5, phase: 0.86 },
+  { rx: 368, ry: 152, r: 9, tone: 'cyan', dur: 13, phase: 0.42 },
 ];
 
+const TONES = { blue: '#2563EB', cyan: '#2DBED7', royal: '#0043FE', sky: '#3896F0' };
+
+// Starts on the right and sweeps through the front (lower) half first.
+const orbitPath = ({ rx, ry }) =>
+  `M ${CENTER.x + rx} ${CENTER.y} ` +
+  `A ${rx} ${ry} 0 0 1 ${CENTER.x - rx} ${CENTER.y} ` +
+  `A ${rx} ${ry} 0 0 1 ${CENTER.x + rx} ${CENTER.y}`;
+
 const useReducedMotion = () => {
-  const [reduced, setReduced] = useState(false);
+  const [reduced, setReduced] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const on = () => setReduced(mq.matches);
-    on();
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
   }, []);
+
   return reduced;
 };
 
-/* Layering per object (never two transforms on one element):
-   <g transform=attr position> → <g .hi-enter> (opacity/translate) → <g .hi-float> (translate/rotate) */
-const Obj = ({ x = 0, y = 0, enter = 0, dy = -6, r = 0, dur = 6, fd = 0, className = '', children }) => (
-  <g transform={`translate(${x} ${y})`} className={className}>
-    <g className="hi-enter" style={{ '--d': `${enter}s` }}>
-      <g className="hi-float" style={{ '--dy': `${dy}px`, '--r0': `${-r}deg`, '--r1': `${r}deg`, '--dur': `${dur}s`, '--fd': `${enter + fd}s` }}>
-        {children}
-      </g>
+/* One transform per element: outer <g> = entrance, inner <g> = floating. */
+const Floating = ({ enter, dy, tilt = 0, dur, delay = 0, children }) => (
+  <g className="hi-enter" style={{ '--enter': `${enter}s` }}>
+    <g
+      className="hi-float"
+      style={{ '--dy': `${dy}px`, '--tilt': `${tilt}deg`, '--dur': `${dur}s`, '--delay': `${delay}s` }}
+    >
+      {children}
     </g>
   </g>
 );
 
-const IconTile = ({ children }) => (
-  <g transform="rotate(-6)">
-    <rect x="-20" y="-14" width="58" height="58" rx="15" className="hi-tile-shadow" />
-    <rect x="-26" y="-22" width="56" height="58" rx="15" className="hi-tile-side" />
-    <rect x="-28" y="-28" width="56" height="56" rx="15" className="hi-tile" />
-    <path d="M -28 -12 Q -28 -28 -12 -28 L 12 -28 Q 28 -28 28 -12 L 28 -6 Q 0 -14 -28 -6 Z" className="hi-tile-gloss" />
-    {children}
+/* Rendered twice: the back half goes behind the laptop, the front half over it. */
+const OrbitLayer = ({ side, uid, reduced }) => (
+  <g transform={`rotate(${TILT} ${CENTER.x} ${CENTER.y})`} clipPath={`url(#${uid}-${side})`}>
+    {PLANETS.map((planet) => {
+      const d = orbitPath(planet);
+      const timing = {
+        dur: `${planet.dur}s`,
+        begin: `${-planet.phase * planet.dur}s`,
+        repeatCount: 'indefinite',
+      };
+      const angle = planet.phase * 2 * Math.PI;
+      const still = reduced
+        ? `translate(${CENTER.x + planet.rx * Math.cos(angle)} ${CENTER.y + planet.ry * Math.sin(angle)})`
+        : undefined;
+
+      return (
+        <g key={planet.rx}>
+          <path d={d} className={`hi-ring hi-ring--${side}`} />
+
+          {!reduced && (
+            <path
+              d={d}
+              pathLength="1"
+              className="hi-tail"
+              stroke={TONES[planet.tone]}
+              strokeWidth={planet.r * 0.7}
+              strokeDasharray={`${TAIL} ${1 - TAIL}`}
+            >
+              <animate attributeName="stroke-dashoffset" from={TAIL} to={TAIL - 1} {...timing} />
+            </path>
+          )}
+
+          <g transform={still}>
+            <circle r={planet.r * 2.8} fill={`url(#${uid}-halo)`} className="hi-halo" />
+            <circle r={planet.r} fill={`url(#${uid}-${planet.tone})`} />
+            {!reduced && <animateMotion path={d} {...timing} />}
+          </g>
+        </g>
+      );
+    })}
   </g>
 );
 
-export default function HeroIllustration({ active = true, className = '' }) {
+const GraduationCap = ({ uid }) => (
+  <g transform="translate(210 110) scale(.25)">
+    <path d="M76 430Q68 446 92 449L662 548Q674 551 686 543L1150 208Q1170 190 1152 180Z" fill="#1a3373" />
+    <path d="M88 424L568 92Q588 80 612 86L1140 178Q1166 186 1146 200L682 530Q670 540 654 537L90 440Q70 436 88 424Z" fill={`url(#${uid}-capTop)`} />
+    <path d="M90 422L568 92Q588 80 612 86L1148 180" fill="none" stroke="#5b7fd0" strokeWidth="9" strokeLinecap="round" />
+    <path d="M388 418C430 330 620 268 780 272C840 274 878 288 888 304L956 494C975 560 840 632 670 650C560 662 462 652 434 612Z" fill={`url(#${uid}-capSide)`} />
+    <path d="M388 418C430 330 620 268 780 272C840 274 878 288 888 304" fill="none" stroke="#08133c" strokeWidth="9" />
+    <path d="M438 612C500 540 700 484 860 486C990 490 955 560 860 602C730 662 480 678 438 612Z" fill="#0d1f52" />
+    <path d="M438 612C500 540 700 484 860 486C940 488 965 510 950 530" fill="none" stroke="#3f66b8" strokeWidth="7" strokeLinecap="round" />
+
+    <g className="hi-tassel">
+      <path d="M372 250C300 275 222 292 216 330L272 578" fill="none" stroke="#1f6fa6" strokeWidth="10" strokeLinecap="round" />
+      <ellipse cx="372" cy="250" rx="22" ry="11" fill="#2b86b8" />
+      <path d="M256 628C244 690 250 750 258 800Q310 824 374 786C352 724 326 660 302 626Z" fill="#48ccda" />
+      <path d="M272 645Q266 720 278 800M290 645Q298 720 322 800M298 645Q325 715 354 790" fill="none" stroke="#2a9fba" strokeWidth="5" opacity=".6" />
+      <rect x="246" y="578" width="60" height="56" rx="22" fill="#48ccda" transform="rotate(-10 276 606)" />
+    </g>
+  </g>
+);
+
+// [height, top y, rx, ry, thickness, variant]
+const DISCS = [
+  [692, 267, 44, 24, 'white'],
+  [642, 234, 39, 34, 'cyan'],
+  [580, 262, 47, 28, 'white'],
+];
+
+const Platform = ({ uid }) => (
+  <g>
+    <ellipse cx="388" cy="728" rx="310" ry="46" fill={`url(#${uid}-shadow)`} />
+    {DISCS.map(([cy, rx, ry, h, variant]) => (
+      <g key={cy}>
+        <path
+          d={`M${388 - rx} ${cy}V${cy + h}A${rx} ${ry} 0 0 0 ${388 + rx} ${cy + h}V${cy}Z`}
+          fill={`url(#${uid}-${variant}Side)`}
+        />
+        <ellipse cx="388" cy={cy} rx={rx} ry={ry} fill={`url(#${uid}-${variant}Top)`} className="hi-disc-edge" />
+        <ellipse cx="390" cy={cy - 12} rx={rx - 34} ry={ry - 12} fill={`url(#${uid}-shadow)`} opacity=".6" />
+      </g>
+    ))}
+    <ellipse cx="388" cy="580" rx="240" ry="41" className="hi-platform-glow" />
+  </g>
+);
+
+const Gradient = ({ id, names, ...props }) => (
+  <linearGradient id={id} {...props}>
+    {names.map((color, i) => (
+      <stop key={i} offset={i / (names.length - 1)} style={{ stopColor: color }} />
+    ))}
+  </linearGradient>
+);
+
+export default function HeroIllustration({ active = true, className = '', label }) {
+  const uid = `hi${useId().replace(/:/g, '')}`;
   const reduced = useReducedMotion();
-  const playC = bil(INNER, 0.5, 0.44);
+  const svgRef = useRef(null);
+
+  // SMIL animations are not affected by CSS, so pause them here.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    if (active) svg.unpauseAnimations();
+    else svg.pauseAnimations();
+  }, [active]);
 
   return (
     <div className={`hi-wrap ${className}`} dir="ltr">
       <svg
-        className={`hi-svg${active ? ' is-on' : ''}`}
-        viewBox="0 0 520 560"
+        ref={svgRef}
+        className={`hi-svg${active ? '' : ' is-paused'}`}
+        viewBox="20 95 780 695"
         role="img"
-        aria-label="Laptop with graduation cap, open book and learning icons"
+        aria-label={label ?? 'Laptop with a graduation cap, a book and orbiting learning icons'}
       >
         <defs>
-          <linearGradient id="hi-screen" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#1B4FD6" /><stop offset="1" stopColor="#0B2A63" />
-          </linearGradient>
-          <linearGradient id="hi-lid" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#1A2F5E" /><stop offset="1" stopColor="#0A1A3D" />
-          </linearGradient>
-          <linearGradient id="hi-base" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#E3EBFA" /><stop offset="1" stopColor="#A9BBE3" />
-          </linearGradient>
-          <linearGradient id="hi-cap" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#1B3A78" /><stop offset="1" stopColor="#0B1F49" />
-          </linearGradient>
-          <linearGradient id="hi-gloss" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity=".22" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </linearGradient>
-          <clipPath id="hi-front"><rect x="0" y="446" width="520" height="120" /></clipPath>
-          <radialGradient id="hi-glow">
-            <stop offset="0" stopColor="#85CED1" stopOpacity=".55" /><stop offset="1" stopColor="#85CED1" stopOpacity="0" />
+          <clipPath id={`${uid}-back`}>
+            <rect x="-100" y="-100" width="1000" height={CENTER.y + 100} />
+          </clipPath>
+          <clipPath id={`${uid}-front`}>
+            <rect x="-100" y={CENTER.y} width="1000" height="500" />
+          </clipPath>
+
+          <radialGradient id={`${uid}-halo`}>
+            <stop offset=".2" stopColor="#45CFF5" stopOpacity=".85" />
+            <stop offset="1" stopColor="#45CFF5" stopOpacity="0" />
           </radialGradient>
-          <linearGradient id="hi-orbit" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#85CED1" stopOpacity=".15" /><stop offset=".5" stopColor="#85CED1" stopOpacity=".9" /><stop offset="1" stopColor="#85CED1" stopOpacity=".15" />
-          </linearGradient>
+          {Object.entries(TONES).map(([tone, color]) => (
+            <radialGradient key={tone} id={`${uid}-${tone}`} cx=".33" cy=".3" r=".75">
+              <stop offset="0" stopColor="#fff" />
+              <stop offset=".5" stopColor={color} />
+              <stop offset="1" stopColor={color} />
+            </radialGradient>
+          ))}
+          <radialGradient id={`${uid}-shadow`}>
+            <stop offset="0" stopColor="#3A5CA8" stopOpacity=".45" />
+            <stop offset="1" stopColor="#3A5CA8" stopOpacity="0" />
+          </radialGradient>
+
+          <Gradient id={`${uid}-whiteTop`} names={['var(--hi-top-1)', 'var(--hi-top-2)', 'var(--hi-top-3)']} />
+          <Gradient id={`${uid}-whiteSide`} names={['var(--hi-side-1)', 'var(--hi-side-2)', 'var(--hi-side-3)']} />
+          <Gradient id={`${uid}-cyanTop`} names={['#9FE6F5', '#6FD3EE', '#B9D8FB']} />
+          <Gradient id={`${uid}-cyanSide`} names={['#74CDEC', '#3FC0E8', '#9AB8F0']} />
+          <Gradient id={`${uid}-capTop`} names={['#27509C', '#102564', '#2F55A0']} x1="0" y1="1" x2="1" y2="0" />
+          <Gradient id={`${uid}-capSide`} names={['#1B3A7E', '#0D1F57', '#132A66', '#4266B4', '#1D3A7C']} />
         </defs>
 
-        {/* soft backdrop disc */}
-        <ellipse cx="260" cy="270" rx="235" ry="250" className="hi-backdrop" />
+        {/* soft background arcs */}
+        <circle cx="370" cy="440" r="330" className="hi-arc hi-arc--outer" />
+        <circle cx="305" cy="480" r="280" className="hi-arc hi-arc--inner" />
 
-        {/* platform */}
-        <g className="hi-enter" style={{ '--d': '0s' }}>
-          <ellipse cx="260" cy="446" rx="232" ry="62" className="hi-glow-ring" fill="url(#hi-glow)" />
-          <ellipse cx="260" cy="478" rx="186" ry="44" className="hi-plat-3" />
-          <ellipse cx="260" cy="466" rx="186" ry="44" className="hi-plat-2" />
-          <ellipse cx="260" cy="452" rx="200" ry="46" className="hi-plat-1" />
-          <ellipse cx="260" cy="446" rx="168" ry="36" className="hi-plat-inner" />
-          <ellipse cx="260" cy="444" rx="150" ry="30" className="hi-plat-ring" />
+        <g className="hi-enter" style={{ '--enter': '0s' }}>
+          <Platform uid={uid} />
         </g>
 
-        {/* orbits: progressive draw, travelling light pulse, path-bound particles */}
-        {ORBITS.map((o) => (
-          <g key={o.id} transform={`rotate(${o.rot} 260 400)`}>
-            <path d={o.d} pathLength="1" className="hi-orbit hi-orbit-glow" style={{ '--d': `${o.delay}s` }} />
-            <path id={`hi-orb-${o.id}`} d={o.d} pathLength="1" className="hi-orbit" style={{ '--d': `${o.delay}s` }} />
-            {!reduced && (
-              <path d={o.d} pathLength="1" className="hi-pulse" style={{ '--dur': `${o.pulse}s`, '--d': `${o.delay + 1.2}s` }} />
-            )}
-            {!reduced && o.parts.map(([dur, begin], i) => (
-              <g key={i} className="hi-particle" style={{ '--d': `${o.delay + 1.2}s` }}>
-                <circle r="7" className="hi-halo" />
-                <circle r="3" className="hi-dot" />
-                <animateMotion dur={`${dur}s`} begin={`${begin}s`} repeatCount="indefinite" rotate="0">
-                  <mpath href={`#hi-orb-${o.id}`} />
-                </animateMotion>
-              </g>
-            ))}
-          </g>
-        ))}
-
-        {/* laptop */}
-        <Obj enter={0.2} dy={-3} dur={8} className="hi-laptop">
-          <ellipse cx="270" cy="452" rx="190" ry="20" className="hi-shadow" />
-          {/* chassis thickness */}
-          <polygon points={pts([BASE[3], BASE[2], [BASE[2][0], BASE[2][1] + 11], [BASE[3][0], BASE[3][1] + 11]])} className="hi-base-edge" />
-          <polygon points={pts([BASE[3], [BASE[3][0] + 6, BASE[3][1] + 11], [BASE[3][0], BASE[3][1] + 11]])} className="hi-base-edge" />
-          <polygon points={pts(BASE)} fill="url(#hi-base)" />
-          <polygon points={pts(sub(BASE, 0.04, 0.96, 0.05, 0.62))} className="hi-deck" />
-          {KEYS.map((k, i) => <polygon key={i} points={k} className="hi-key" />)}
-          <polygon points={pts(sub(BASE, 0.38, 0.62, 0.7, 0.93))} className="hi-trackpad" />
-          <polyline points={pts([BASE[3], BASE[2]])} className="hi-edge-hi" />
-          {/* lid back (thickness) + lid */}
-          <polygon points={pts([[SCREEN[0][0] - 5, SCREEN[0][1] - 5], [SCREEN[1][0] + 5, SCREEN[1][1] - 5], [SCREEN[2][0] + 5, SCREEN[2][1]], [SCREEN[3][0] - 5, SCREEN[3][1]]])} className="hi-lid-back" />
-          <polygon points={pts(SCREEN)} fill="url(#hi-lid)" className="hi-lid" />
-          <polygon points={pts(INNER)} fill="url(#hi-screen)" />
-          <polygon points={pts([bil(INNER, 0, 0), bil(INNER, 0.62, 0), bil(INNER, 0.2, 1), bil(INNER, 0, 1)])} fill="url(#hi-gloss)" />
-          <polygon points={pts(sub(INNER, 0.07, 0.93, 0.07, 0.15))} className="hi-ui-bar" />
-          <polygon points={pts(sub(INNER, 0.1, 0.9, 0.8, 0.84))} className="hi-ui-track" />
-          <polygon points={pts(sub(INNER, 0.1, 0.52, 0.8, 0.84))} className="hi-ui-fill" />
-          <circle cx={bil(INNER, 0.52, 0.82)[0]} cy={bil(INNER, 0.52, 0.82)[1]} r="4" className="hi-ui-knob" />
-          <ellipse cx={playC[0]} cy={playC[1]} rx="32" ry="32" className="hi-play-pulse" />
-          <circle cx={playC[0]} cy={playC[1]} r="25" className="hi-play" />
-          <path d={`M ${playC[0] - 7} ${playC[1] - 11} L ${playC[0] + 12} ${playC[1]} L ${playC[0] - 7} ${playC[1] + 11} Z`} fill="#fff" />
-          <line x1={BASE[0][0]} y1={BASE[0][1]} x2={BASE[1][0]} y2={BASE[1][1]} className="hi-hinge" />
-        </Obj>
-
-        {/* front half of the lower ring passes in front of the laptop base */}
-        <g clipPath="url(#hi-front)">
-          <path d={ORBITS[2].d} pathLength="1" className="hi-orbit hi-orbit-front" style={{ '--d': '1.9s' }} />
+        <g className="hi-enter" style={{ '--enter': '.5s' }}>
+          <OrbitLayer side="back" uid={uid} reduced={reduced} />
         </g>
 
-        {/* graduation cap */}
-        <Obj x={214} y={146} enter={0.7} dy={-7} r={1.2} dur={6.5} fd={0.3}>
-          <g transform="scale(1.22)">
-            <path d="M -38 14 L -38 40 Q 0 60 38 40 L 38 14 Z" fill="url(#hi-cap)" />
-            <path d="M -38 14 L -38 40 Q -20 50 0 52 L 0 22 Z" fill="#000" opacity=".18" />
-            <path d="M -76 3 L 0 33 L 76 3 L 76 15 L 0 45 L -76 15 Z" className="hi-cap-side" />
-            <path d="M -78 0 L 0 -28 L 78 0 L 0 28 Z" fill="url(#hi-cap)" />
-            <path d="M -78 0 L 0 -28 L 78 0" className="hi-cap-rim" />
-            <path d="M -78 0 L 0 28 L 78 0" className="hi-cap-rim2" />
-            <circle cx="0" cy="0" r="5" className="hi-cap-btn" />
-            <path d="M 0 0 Q 44 8 50 40" className="hi-tassel-cord" />
-            <path d="M 46 38 L 54 38 L 56 66 L 44 66 Z" className="hi-tassel" />
-            <circle cx="50" cy="38" r="4.5" className="hi-tassel" />
-          </g>
-        </Obj>
+        <Floating enter={0.15} dy={-7} dur={7}>
+          <image href={laptopImg} x="203" y="335" width="488" height="285" />
+          <ellipse cx="364" cy="441" rx="38" ry="44" className="hi-play-pulse" />
+          <ellipse cx="364" cy="441" rx="38" ry="44" className="hi-play-pulse hi-play-pulse--late" />
+        </Floating>
 
-        {/* open book */}
-        <Obj x={388} y={132} enter={0.9} dy={-6} r={1.6} dur={7.2} fd={0.8}>
-          <g transform="rotate(-11) scale(1.06)">
-            <path d="M -88 24 Q -44 4 0 28 Q 44 4 88 24 L 88 76 Q 44 56 0 80 Q -44 56 -88 76 Z" className="hi-book-cover" />
-            <path d="M -84 17 Q -42 -3 0 21 L 0 70 Q -42 48 -84 66 Z" className="hi-page-under" />
-            <path d="M 84 17 Q 42 -3 0 21 L 0 70 Q 42 48 84 66 Z" className="hi-page-under" />
-            <path d="M -82 11 Q -41 -9 0 15 L 0 64 Q -41 42 -82 60 Z" className="hi-page" />
-            <path d="M 82 11 Q 41 -9 0 15 L 0 64 Q 41 42 82 60 Z" className="hi-page hi-page-r" />
-            <path d="M 0 15 L 0 64" className="hi-spine" />
-            {[0, 1, 2, 3, 4].map((i) => (
-              <g key={i} className="hi-lines">
-                <path d={`M -70 ${20 + i * 8} Q -38 ${8 + i * 8} -9 ${26 + i * 8}`} />
-                <path d={`M 9 ${26 + i * 8} Q 38 ${8 + i * 8} 70 ${20 + i * 8}`} />
-              </g>
-            ))}
-          </g>
-        </Obj>
+        <g className="hi-enter" style={{ '--enter': '.5s' }}>
+          <OrbitLayer side="front" uid={uid} reduced={reduced} />
+        </g>
 
-        {/* floating icon tiles */}
-        <Obj x={78} y={196} enter={1.05} dy={-7} dur={5.6} fd={0.2}>
-          <IconTile>
-            <path d="M -8 -8 L -16 0 L -8 8 M 8 -8 L 16 0 L 8 8 M 3 -12 L -3 12" className="hi-stroke" />
-          </IconTile>
-        </Obj>
-        <Obj x={52} y={318} enter={1.2} dy={-6} dur={6.4} fd={1.1}>
-          <IconTile>
-            <rect x="-14" y="2" width="7" height="12" rx="2" className="hi-fill" />
-            <rect x="-3" y="-6" width="7" height="20" rx="2" className="hi-fill" />
-            <rect x="8" y="-14" width="7" height="28" rx="2" className="hi-fill" />
-          </IconTile>
-        </Obj>
-        <Obj x={446} y={306} enter={1.35} dy={-6} dur={5.9} fd={0.6}>
-          <IconTile>
-            <g className="hi-stroke" transform="scale(.9)">
-              <ellipse rx="16" ry="6.5" /><ellipse rx="16" ry="6.5" transform="rotate(60)" /><ellipse rx="16" ry="6.5" transform="rotate(120)" />
-              <circle r="2.6" className="hi-fill" />
-            </g>
-          </IconTile>
-        </Obj>
-
-        {/* spheres */}
-        {[[116, 268, 5, '#0043FE', 6.5], [402, 92, 9, '#85CED1', 7.5], [470, 206, 6, '#85CED1', 5.8], [458, 408, 6, '#0043FE', 6.9], [304, 486, 11, '#0043FE', 7.7], [140, 470, 7, '#85CED1', 6.1]].map(([x, y, r, c, dur], i) => (
-          <Obj key={i} x={x} y={y} enter={1.5 + i * 0.08} dy={-4} dur={dur} fd={i * 0.5}>
-            <circle r={r} fill={c} className="hi-sphere" />
-            <circle r={r * 0.32} cx={-r * 0.3} cy={-r * 0.32} fill="#fff" opacity=".55" />
-          </Obj>
-        ))}
+        <Floating enter={0.6} dy={-20} tilt={2.5} dur={5}>
+          <GraduationCap uid={uid} />
+        </Floating>
+        <Floating enter={0.75} dy={-18} tilt={3} dur={5.8} delay={-2.1}>
+          <image href={bookImg} x="515" y="234" width="222" height="156" />
+        </Floating>
+        <Floating enter={0.9} dy={-19} tilt={3.5} dur={4.6} delay={-1.3}>
+          <image href={codeImg} x="104" y="246" width="112" height="91" />
+        </Floating>
+        <Floating enter={1.05} dy={-17} tilt={3} dur={5.4} delay={-3.4}>
+          <image href={analyticsImg} x="50" y="398" width="138" height="128" />
+        </Floating>
+        <Floating enter={1.2} dy={-18} tilt={3.5} dur={5.1} delay={-0.7}>
+          <image href={reactImg} x="589" y="450" width="111" height="111" />
+        </Floating>
       </svg>
     </div>
   );

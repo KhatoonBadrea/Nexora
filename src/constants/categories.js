@@ -1,3 +1,4 @@
+
 import {
   Code2,
   Palette,
@@ -5,10 +6,11 @@ import {
   Megaphone,
   BrainCircuit,
   Languages,
+  ShieldCheck,
   BookOpen,
 } from "lucide-react";
 
-import { FEATURED_COURSES } from "./featuredCourses";
+import { COURSES } from "./courses";
 
 const CATEGORY_PRESENTATION = {
   Programming: {
@@ -59,31 +61,54 @@ const CATEGORY_PRESENTATION = {
     },
     accent: "rose",
   },
+ 
 };
 
+// Extract categories from ALL courses, not featured courses.
 const categoriesFromCourses = new Map();
 
-FEATURED_COURSES.forEach((course) => {
-  const key = course.category?.en;
-  if (key && !categoriesFromCourses.has(key)) {
-    categoriesFromCourses.set(key, course.category);
+const normalizeCategory = (category) => {
+  if (
+    ["Cybersecurity", "Cyber Security"].includes(category.en)
+  ) {
+    return {
+      en: "Programming",
+      ar: "البرمجة",
+    };
+  }
+
+  return category;
+};
+
+COURSES.forEach((course) => {
+  if (!course.category?.en) return;
+
+  const category = normalizeCategory(course.category);
+  const key = category.en;
+
+  if (!categoriesFromCourses.has(key)) {
+    categoriesFromCourses.set(key, category);
   }
 });
 
 const additionalCategories = [
   {
-    key: "Artificial Intelligence",
-    label: { ar: "الذكاء الاصطناعي", en: "Artificial Intelligence" },
-  },
-  {
     key: "English Learning",
-    label: { ar: "تعليم الإنجليزية", en: "English Learning" },
+    label: {
+      ar: "تعليم الإنجليزية",
+      en: "English Learning",
+    },
   },
 ];
 
 export const CATEGORIES = [
-  ...Array.from(categoriesFromCourses, ([key, label]) => ({ key, label })),
-  ...additionalCategories.filter(({ key }) => !categoriesFromCourses.has(key)),
+  ...Array.from(categoriesFromCourses, ([key, label]) => ({
+    key,
+    label,
+  })),
+  ...additionalCategories.filter(
+    ({ key }) => !categoriesFromCourses.has(key)
+  ),
 ].map(({ key, label }) => {
   const presentation = CATEGORY_PRESENTATION[key] ?? {};
 

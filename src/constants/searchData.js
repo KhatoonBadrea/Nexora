@@ -1,21 +1,10 @@
-import { FEATURED_COURSES } from "./featuredCourses";
+import { COURSES } from "./courses";
 
-// Keep Navbar search and the Courses catalog connected to one source of truth.
-export const MOCK_COURSES = FEATURED_COURSES;
+export const MOCK_COURSES = COURSES;
 
 export const POPULAR_SEARCHES = {
-  ar: [
-    "تطوير تطبيقات الويب",
-    "تصميم واجهات وتجربة المستخدم",
-    "تحليل البيانات",
-    "التسويق الرقمي",
-  ],
-  en: [
-    "Web Development",
-    "UI/UX Design",
-    "Data Analytics",
-    "Digital Marketing",
-  ],
+  ar: ["Laravel", "Python", "تصميم واجهات وتجربة المستخدم", "الأمن السيبراني"],
+  en: ["Laravel", "Python", "UI/UX Design", "Cybersecurity"],
 };
 
 export const SEARCH_CONTENT = {
