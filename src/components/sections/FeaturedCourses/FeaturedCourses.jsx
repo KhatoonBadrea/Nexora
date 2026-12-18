@@ -25,7 +25,7 @@ export default function FeaturedCourses({ isLoading = false }) {
       <Container className="relative flex flex-col items-center">
         <header className="mx-auto mb-9 flex w-full max-w-2xl flex-col items-center text-center md:mb-12">
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/65 px-4 py-2 text-xs font-bold text-primary shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-white/5"><Sparkles size={14} />{isArabic ? "دورات مختارة بعناية" : "HANDPICKED COURSES"}</span>
-          <h2 className="mt-5 w-full text-balance text-3xl font-extrabold leading-tight text-text-primary md:text-4xl lg:text-[2.5rem]">{isArabic ? "اكتشف دوراتنا المميزة" : "Explore Our Featured Courses"}</h2>
+          <h2 className="mt-5 w-full text-balance text-center text-[clamp(2rem,3.7vw,3.35rem)] font-extrabold leading-[1.25] text-text-primary">{isArabic ? "اكتشف دوراتنا المميزة" : "Explore Our Featured Courses"}</h2>
           <p className="mx-auto mt-4 max-w-xl text-pretty text-sm leading-7 text-text-secondary md:text-base">{isArabic ? "مسارات مختارة بعناية لتبدأ تعلّم مهارات جديدة وتنتقل إلى خطوتك التالية." : "A curated selection of learning paths to help you build new skills and take your next step."}</p>
         </header>
 

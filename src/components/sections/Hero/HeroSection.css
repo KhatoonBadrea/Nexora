@@ -27,7 +27,7 @@
 }
 
 .nxh__label { display: inline-block; padding: .45em 1.1em; border-radius: 99px; background: var(--chip); color: var(--chip-text); font-weight: 700; }
-.nxh__title { margin: .35em 0 .25em; font-size: clamp(2rem, 4.6vw, 3.5rem); line-height: 1.2; font-weight: 700; }
+.nxh__title { margin: .35em 0 .25em; font-size: clamp(2rem, 3.7vw, 3.35rem); line-height: 1.25; font-weight: 800; }
 .nxh__text { max-width: 28em; margin: 0 0 1.6em; font-size: clamp(1rem, 1.5vw, 1.125rem); line-height: 1.75; color: var(--sub); }
 .nxh__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .nxh__btn { padding: .8em 1.6em; border: 2px solid var(--primary); border-radius: 12px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
