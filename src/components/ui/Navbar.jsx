@@ -26,9 +26,9 @@ const ThemeButton = ({ isDark, isArabic, onToggle }) => (
           ? "تفعيل الوضع الداكن"
           : "Switch to dark mode"
     }
-    className="flex size-10 items-center justify-center rounded-full
+    className="flex size-9 items-center justify-center rounded-full
                text-text-primary transition-colors duration-200
-               hover:bg-light-blue dark:hover:bg-surface-secondary"
+               hover:bg-light-blue dark:hover:bg-surface-secondary sm:size-10"
   >
     {isDark ? (
       <Sun size={19} strokeWidth={1.8} />
@@ -44,10 +44,11 @@ const LanguageButton = ({ isArabic, onToggle }) => (
     type="button"
     onClick={onToggle}
     aria-label={isArabic ? "Switch to English" : "التبديل إلى العربية"}
-    className="flex h-10 min-w-12 items-center justify-center
-               rounded-full px-3 text-sm font-semibold
+    className="flex h-9 min-w-9 items-center justify-center
+               rounded-full px-2 text-xs font-semibold
                text-text-primary transition-colors duration-200
-               hover:bg-light-blue dark:hover:bg-surface-secondary"
+               hover:bg-light-blue dark:hover:bg-surface-secondary
+               sm:h-10 sm:min-w-12 sm:px-3 sm:text-sm"
   >
     {isArabic ? "EN" : "AR"}
   </button>
@@ -151,16 +152,16 @@ const Navbar = () => {
           transition-[max-width,padding,border-radius] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
           ${
             isMenuOpen
-              ? "max-w-7xl rounded-3xl px-5 py-3"
+              ? "max-w-7xl rounded-3xl px-3.5 py-3 sm:px-5"
               : `rounded-[28px] ${
                   isScrolled
-                    ? "max-w-6xl px-5 py-2.5"
-                    : "max-w-7xl px-6 py-3.5"
+                    ? "max-w-6xl px-3.5 py-2.5 sm:px-5"
+                    : "max-w-7xl px-3.5 py-3.5 sm:px-6"
                 }`
           }`}
       >
         {/* Main Navbar */}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2 sm:gap-3">
 
           {/* Logo */}
           <Link
@@ -173,7 +174,7 @@ const Navbar = () => {
             <img
               src={logo}
               alt="Nexora"
-              className="block h-9 w-auto shrink-0 object-contain"
+              className="block h-8 w-auto shrink-0 object-contain sm:h-9"
             />
           </Link>
 
@@ -212,8 +213,19 @@ const Navbar = () => {
             <LoginButton isArabic={isArabic} />
           </div>
 
-          {/* Mobile Actions: Search + Menu */}
-          <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+          {/* Mobile Actions: Language + Theme + Search + Menu */}
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1 lg:hidden">
+            <LanguageButton
+              isArabic={isArabic}
+              onToggle={toggleLanguage}
+            />
+
+            <ThemeButton
+              isDark={isDark}
+              isArabic={isArabic}
+              onToggle={toggleTheme}
+            />
+
             <Search />
 
             <button
@@ -230,10 +242,11 @@ const Navbar = () => {
               }
               aria-expanded={isMenuOpen}
               aria-controls="mobile-navigation"
-              className="flex size-10 shrink-0 items-center justify-center
+              className="flex size-9 shrink-0 items-center justify-center
                          rounded-full text-text-primary
                          transition-colors duration-200
-                         hover:bg-light-blue dark:hover:bg-surface-secondary"
+                         hover:bg-light-blue dark:hover:bg-surface-secondary
+                         sm:size-10"
             >
               {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -276,21 +289,8 @@ const Navbar = () => {
                 </NavLink>
               ))}
 
-              {/* Mobile Actions */}
-              <div className="mt-1 flex items-center justify-between gap-3 border-t border-border pt-3">
-                <div className="flex items-center gap-2">
-                  <LanguageButton
-                    isArabic={isArabic}
-                    onToggle={toggleLanguage}
-                  />
-
-                  <ThemeButton
-                    isDark={isDark}
-                    isArabic={isArabic}
-                    onToggle={toggleTheme}
-                  />
-                </div>
-
+              {/* Mobile Login */}
+              <div className="mt-1 border-t border-border pt-3 [&>a]:w-full">
                 <LoginButton
                   isArabic={isArabic}
                   onClick={closeMenu}

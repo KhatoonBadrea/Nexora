@@ -6,6 +6,10 @@ export default function CourseCard({ course, language = "ar", isArabic = languag
   const title = course.title?.[language] ?? course.title?.en ?? "";
   const category = course.category?.[language] ?? course.category?.en ?? "";
   const level = course.level?.[language] ?? course.level?.en ?? "";
+  const instructorName =
+    typeof course.instructor === "string"
+      ? course.instructor
+      : course.instructor?.[language] ?? course.instructor?.en ?? "";
   const compact = variant === "catalog";
   const comingSoon = course.status === "coming-soon";
 
@@ -20,9 +24,6 @@ export default function CourseCard({ course, language = "ar", isArabic = languag
         <CourseArtwork technology={course.technology} compact={compact} />
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           <span className="inline-flex max-w-[75%] items-center rounded-full border border-white/70 bg-white/85 px-3 py-1.5 text-[0.6875rem] font-bold text-navy shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-surface/85 dark:text-text-primary">{category}</span>
-          {variant === "featured" && course.isFeatured && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-2.5 py-1.5 text-[0.6875rem] font-bold text-white shadow-md shadow-primary/20"><Star size={11} fill="currentColor" />{isArabic ? "مميزة" : "Featured"}</span>
-          )}
           {comingSoon && (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-aqua/40 bg-white/85 px-2.5 py-1.5 text-[0.6875rem] font-bold text-primary shadow-sm dark:bg-surface/85"><Clock3 size={11} />{isArabic ? "قريباً" : "Coming soon"}</span>
           )}
@@ -39,7 +40,7 @@ export default function CourseCard({ course, language = "ar", isArabic = languag
         {course.description?.[language] && <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-text-secondary">{course.description[language]}</p>}
 
         <div className="mt-4 flex min-h-7 items-center justify-between gap-3 text-xs text-text-secondary">
-          {course.instructor ? <span className="min-w-0 truncate">{isArabic ? "المدرّب" : "Instructor"}: <span className="font-semibold text-text-primary">{course.instructor}</span></span> : <span>{isArabic ? "من Nexora" : "By Nexora"}</span>}
+          {instructorName ? <span className="min-w-0 truncate">{isArabic ? "المدرّب" : "Instructor"}: <span className="font-semibold text-text-primary">{instructorName}</span></span> : <span>{isArabic ? "من Nexora" : "By Nexora"}</span>}
           {course.students != null && <span className="inline-flex shrink-0 items-center gap-1"><Users size={13} />{course.students.toLocaleString(isArabic ? "ar" : "en")}</span>}
         </div>
 

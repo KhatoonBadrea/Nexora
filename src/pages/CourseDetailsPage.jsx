@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, BookOpen,
-  BookOpenCheck, Check, CheckCircle2, ChevronDown, Clock3,
+  BookOpenCheck, Briefcase, Check, CheckCircle2, ChevronDown, Clock3,
   GraduationCap, PlayCircle, ShieldCheck, Sparkles, Star, Users, X,
 } from "lucide-react";
 import Container from "../components/common/Container/Container";
@@ -29,7 +29,7 @@ const COPY = {
     courseNotFound: "لم نعثر على هذه الدورة", notFoundDescription: "قد يكون الرابط غير صحيح أو أن الدورة لم تعد متاحة.",
     browse: "تصفّح جميع الدورات", noInstructor: "فريق Nexora التعليمي",
     teamBio: "يعمل فريق Nexora على إعداد محتوى تعليمي واضح ومتدرّج يساعدك على بناء مهاراتك خطوة بخطوة.",
-    expertise: "مجالات التركيز", whatIncluded: "ماذا يتضمن المسار؟",
+    expertise: "مجالات التركيز", experience: "الخبرة المهنية", whatIncluded: "ماذا يتضمن المسار؟",
     selfPaced: "تعلّم بالوتيرة المناسبة لك", practical: "محتوى منظّم وتطبيقي",
     updated: "محتوى تعليمي منظّم", noRating: "سيُضاف التقييم بعد بدء الدورة",
     free: "مجاناً", module: "الوحدة", expand: "عرض الدروس", collapse: "إخفاء الدروس",
@@ -49,7 +49,7 @@ const COPY = {
     courseNotFound: "Course not found", notFoundDescription: "The link may be incorrect or this course is no longer available.",
     browse: "Browse all courses", noInstructor: "Nexora Learning Team",
     teamBio: "The Nexora learning team prepares clear, structured learning content to help you build skills step by step.",
-    expertise: "Focus areas", whatIncluded: "What you'll get",
+    expertise: "Focus areas", experience: "Professional experience", whatIncluded: "What you'll get",
     selfPaced: "Learn at your own pace", practical: "Structured, practical content",
     updated: "Structured learning content", noRating: "Ratings will appear when the course launches",
     free: "Free", module: "Module", expand: "Show lessons", collapse: "Hide lessons",
@@ -147,10 +147,14 @@ export default function CourseDetailsPage() {
   const description = course.longDescription?.[language] ?? course.description?.[language] ?? "";
   const outcomes = course.outcomes?.[language] ?? [];
   const curriculum = course.curriculum ?? [];
-  const instructorName = course.instructor ?? t.noInstructor;
+  const instructorName =
+    typeof course.instructor === "string"
+      ? course.instructor
+      : course.instructor?.[language] ?? course.instructor?.en ?? t.noInstructor;
   const instructorProfile = course.instructorProfile;
   const instructorBio = instructorProfile?.bio?.[language] ?? t.teamBio;
   const instructorRole = instructorProfile?.role?.[language] ?? t.instructor;
+  const instructorExperience = instructorProfile?.experience?.[language] ?? [];
   const expertise = instructorProfile?.expertise?.[language] ?? (
     isArabic ? ["تصميم المحتوى التعليمي", "التعلّم التطبيقي"] : ["Learning content design", "Practical learning"]
   );
@@ -243,6 +247,23 @@ export default function CourseDetailsPage() {
                     <h3 className="text-lg font-extrabold text-text-primary">{instructorName}</h3>
                     <p className="mt-1 text-sm font-semibold text-primary">{instructorRole}</p>
                     <p className="mt-3 text-sm leading-7 text-text-secondary">{instructorBio}</p>
+                    {instructorExperience.length > 0 && (
+                      <div className="mt-4">
+                        <p className="mb-2 text-xs font-bold text-text-primary">{t.experience}</p>
+                        <ul className="space-y-2.5">
+                          {instructorExperience.map((item) => (
+                            <li
+                              key={item}
+                              dir="ltr"
+                              className={`flex items-start gap-2.5 text-sm leading-7 text-text-secondary ${isArabic ? "flex-row-reverse" : ""}`}
+                            >
+                              <Briefcase size={15} className="mt-1.5 shrink-0 text-primary" />
+                              <span className={`min-w-0 flex-1 ${isArabic ? "text-right" : "text-left"}`}>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                     <div className="mt-4"><p className="mb-2 text-xs font-bold text-text-primary">{t.expertise}</p><div className="flex flex-wrap gap-2">{expertise.map((skill) => <span key={skill} className="rounded-full border border-border bg-background/80 px-3 py-1.5 text-xs font-semibold text-text-secondary dark:bg-surface-secondary">{skill}</span>)}</div></div>
                   </div>
                 </div>

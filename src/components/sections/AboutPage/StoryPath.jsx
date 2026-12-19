@@ -29,9 +29,9 @@ export default function StoryPath({ from, to }) {
         ))}
         <circle className="nx-about-path-goal" cx="360" cy="60" r="11" />
       </svg>
+      <span className="nx-about-path-goal-label">{to}</span>
       <figcaption>
         <span>{from}</span>
-        <span>{to}</span>
       </figcaption>
     </figure>
   );

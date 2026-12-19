@@ -23,10 +23,14 @@ export default function FeaturedCourses({ isLoading = false }) {
       <div aria-hidden="true" className="pointer-events-none absolute start-[42%] top-12 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
 
       <Container className="relative flex flex-col items-center">
-        <header className="mx-auto mb-9 flex w-full max-w-2xl flex-col items-center text-center md:mb-12">
+        <header className="mx-auto mb-9 flex w-full max-w-2xl flex-col items-center justify-center text-center md:mb-12">
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/65 px-4 py-2 text-xs font-bold text-primary shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-white/5"><Sparkles size={14} />{isArabic ? "دورات مختارة بعناية" : "HANDPICKED COURSES"}</span>
-          <h2 className="mt-5 w-full text-balance text-center text-[clamp(2rem,3.7vw,3.35rem)] font-extrabold leading-[1.25] text-text-primary">{isArabic ? "اكتشف دوراتنا المميزة" : "Explore Our Featured Courses"}</h2>
-          <p className="mx-auto mt-4 max-w-xl text-pretty text-sm leading-7 text-text-secondary md:text-base">{isArabic ? "مسارات مختارة بعناية لتبدأ تعلّم مهارات جديدة وتنتقل إلى خطوتك التالية." : "A curated selection of learning paths to help you build new skills and take your next step."}</p>
+          <h2 className="mt-5 w-full text-center text-[clamp(2rem,3.7vw,3.35rem)] font-extrabold leading-[1.25] text-text-primary">
+            <span className="mx-auto block w-fit max-w-full text-center">{isArabic ? "اكتشف دوراتنا المميزة" : "Explore Our Featured Courses"}</span>
+          </h2>
+          <p className="mx-auto mt-4 w-full max-w-xl text-sm leading-7 text-text-secondary md:text-base">
+            <span className="mx-auto block w-fit max-w-full text-center">{isArabic ? "مسارات مختارة بعناية لتبدأ تعلّم مهارات جديدة وتنتقل إلى خطوتك التالية." : "A curated selection of learning paths to help you build new skills and take your next step."}</span>
+          </p>
         </header>
 
         <Carousel dir={isArabic ? "rtl" : "ltr"} ariaLabel={isArabic ? "الدورات المميزة" : "Featured courses"} previousLabel={isArabic ? "الدورة السابقة" : "Previous course"} nextLabel={isArabic ? "الدورة التالية" : "Next course"} itemClassName="w-[84%] sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)] xl:w-[calc(25%-0.9375rem)]">

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import {
   ArrowUpLeft,
   ArrowUpRight,
@@ -90,8 +91,12 @@ export default function CategoryCard({ category, language = "ar", index = 0 }) {
   const label = category.label?.[language] ?? category.label?.en ?? "";
   const description =
     category.description?.[language] ?? category.description?.en ?? "";
-  const eyebrow =
-    category.eyebrow?.[language] ?? category.eyebrow?.en ?? "EXPLORE";
+  const categoryKey =
+    category.categoryKey ??
+    String(category.key ?? "")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, "-");
   const Arrow = isArabic ? ArrowUpLeft : ArrowUpRight;
 
   return (
@@ -100,7 +105,6 @@ export default function CategoryCard({ category, language = "ar", index = 0 }) {
       style={{ "--card-index": index }}
     >
       <div className="category-card__top">
-        <span className="category-card__eyebrow">{eyebrow}</span>
         <span className="category-card__number">
           {String(index + 1).padStart(2, "0")}
         </span>
@@ -118,10 +122,18 @@ export default function CategoryCard({ category, language = "ar", index = 0 }) {
           <span className="category-card__icon"><Icon size={18} /></span>
         </div>
         <p>{description}</p>
-        <span className="category-card__explore">
+        <Link
+          to={`/courses?category=${encodeURIComponent(categoryKey)}`}
+          className="category-card__explore"
+          aria-label={
+            isArabic
+              ? `اكتشف دورات مجال ${label}`
+              : `Explore ${label} courses`
+          }
+        >
           {isArabic ? "اكتشف المجال" : "EXPLORE FIELD"}
           <Arrow size={17} />
-        </span>
+        </Link>
       </div>
 
       <span className="category-card__color-line" />

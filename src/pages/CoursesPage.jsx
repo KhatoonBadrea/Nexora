@@ -17,7 +17,7 @@ const COPY = {
     featuredOnly: "الدورات المميزة", clear: "مسح الفلاتر", noResults: "لا يوجد دورات مطابقة",
     noResultsDescription: "حاول تغيير كلمات البحث أو تعديل الفلاتر.", reset: "عرض جميع الدورات",
     featured: "الأكثر تميزاً", rating: "الأعلى تقييماً", priceLow: "السعر: من الأقل للأعلى",
-    priceHigh: "السعر: من الأعلى للأقل", catalog: "كتالوج Nexora",
+    priceHigh: "السعر: من الأعلى للأقل", catalog: "",
   },
   en: {
     eyebrow: "YOUR SPACE TO DISCOVER", title: "Find your next course",
@@ -39,6 +39,7 @@ const CATEGORY_LABELS = {
   marketing: { ar: "التسويق", en: "Marketing" },
   "artificial-intelligence": { ar: "الذكاء الاصطناعي", en: "Artificial Intelligence" },
   cybersecurity: { ar: "الأمن السيبراني", en: "Cybersecurity" },
+  "english-learning": { ar: "تعليم الإنجليزية", en: "English Learning" },
 };
 
 function normalize(value) {
@@ -67,7 +68,7 @@ export default function CoursesPage() {
   const filteredCourses = useMemo(() => {
     const term = normalize(searchTerm);
     const result = COURSES.filter((course) => {
-      const searchable = [course.title?.ar, course.title?.en, course.description?.ar, course.description?.en, course.category?.ar, course.category?.en, course.instructor, course.level?.ar, course.level?.en, course.technology].map(normalize).join(" ");
+      const searchable = [course.title?.ar, course.title?.en, course.description?.ar, course.description?.en, course.category?.ar, course.category?.en, course.instructor?.ar, course.instructor?.en, course.level?.ar, course.level?.en, course.technology].map(normalize).join(" ");
       const matchesSearch = !term || searchable.includes(term);
       const matchesCategory = !selectedCategory || course.categoryKey === selectedCategory;
       const matchesLevel = !selectedLevel || course.level?.en?.toLowerCase() === selectedLevel;
@@ -95,13 +96,15 @@ export default function CoursesPage() {
 
         <section className="relative border-b border-white/60 bg-[linear-gradient(135deg,rgba(255,255,255,0.58),rgba(230,240,255,0.40))] py-14 dark:border-white/5 dark:bg-[linear-gradient(135deg,rgba(16,30,51,0.45),rgba(20,38,65,0.35))] md:py-16">
           <Container>
-            <div className="mx-auto max-w-3xl text-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/60 px-4 py-2 text-xs font-bold text-primary shadow-sm backdrop-blur-md dark:bg-white/5"><Sparkles size={14} />{t.eyebrow}</span>
-              <h1 className="mt-5 text-balance text-3xl font-extrabold leading-tight text-text-primary sm:text-4xl md:text-5xl">{t.title}</h1>
-              <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-text-secondary md:text-base">{t.description}</p>
+            <div className="mx-auto flex w-full max-w-3xl flex-col items-center justify-center text-center">
+              <span className="mx-auto inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/60 px-4 py-2 text-xs font-bold text-primary shadow-sm backdrop-blur-md dark:bg-white/5"><Sparkles size={14} />{t.eyebrow}</span>
+              <h1 className="mx-auto mt-5 w-full text-center text-3xl font-extrabold leading-tight text-text-primary sm:text-4xl md:text-5xl">
+                <span className="mx-auto block w-fit max-w-full text-center">{t.title}</span>
+              </h1>
+              <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-7 text-text-secondary md:text-base">{t.description}</p>
               <label className="mx-auto mt-8 flex min-h-14 w-full max-w-2xl items-center gap-3 rounded-2xl border border-white/80 bg-white/85 px-5 shadow-[0_12px_34px_rgba(47,104,190,0.12)] backdrop-blur-xl transition focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10 dark:border-white/10 dark:bg-surface/85">
                 <Search size={19} className="shrink-0 text-primary" />
-                <input type="search" value={searchTerm} onChange={(event) => updateParams({ search: event.target.value })} placeholder={t.search} aria-label={t.search} className="min-w-0 flex-1 bg-transparent text-sm text-text-primary outline-none placeholder:text-text-secondary" />
+                <input type="search" value={searchTerm} onChange={(event) => updateParams({ search: event.target.value })} placeholder={t.search} aria-label={t.search} className="min-w-0 flex-1 bg-transparent text-center text-sm text-text-primary outline-none placeholder:text-center placeholder:text-text-secondary" />
                 {searchTerm && <button type="button" onClick={() => updateParams({ search: "" })} aria-label={isArabic ? "مسح البحث" : "Clear search"} className="rounded-full p-1.5 text-text-secondary transition hover:bg-surface-secondary hover:text-primary"><X size={15} /></button>}
               </label>
             </div>

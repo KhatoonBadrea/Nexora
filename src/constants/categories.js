@@ -121,9 +121,5 @@ export const CATEGORIES = [
       en: "Explore courses designed to help you grow your skills.",
     },
     accent: presentation.accent ?? "blue",
-    eyebrow: {
-      ar: "اكتشف المجال",
-      en: "EXPLORE FIELD",
-    },
   };
 });

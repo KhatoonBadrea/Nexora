@@ -41,8 +41,8 @@
 /* the door: a real 3D doorway (tunnel + slab leaves) opening onto white light */
 .nx-about-visual { width: min(100%, 440px); margin-inline: auto; text-align: center; }
 .nx-about-stage {
-  position: relative; isolation: isolate; overflow: hidden; padding: 15% 16% 17%; border-radius: 26px;
-  background: radial-gradient(ellipse 75% 62% at 50% 44%, #1a4496, #0c2150 66%, #081633);
+  position: relative; isolation: isolate; overflow: visible; padding: 15% 16% 17%;
+  background: transparent;
 }
 .nx-about-door {
   --depth: 170px; --row: 4rem; position: relative; aspect-ratio: 4 / 5.4;
@@ -143,7 +143,7 @@
 
 /* ---------- story ---------- */
 .nx-about-story { background: var(--surface); }
-.nx-about-path { margin: 0; }
+.nx-about-path { position: relative; margin: 0; }
 .nx-about-path svg { display: block; width: 100%; overflow: visible; }
 .nx-about-path line {
   stroke: var(--primary); stroke-width: 6; stroke-linecap: round;
@@ -153,6 +153,10 @@
   transition: transform .15s linear;
 }
 .nx-about-path-goal { fill: var(--aqua); opacity: clamp(0, (var(--p, 0) - .85) * 7, 1); }
+.nx-about-path-goal-label {
+  position: absolute; left: 90%; top: 2%; translate: -50% 0;
+  font-weight: 700; white-space: nowrap;
+}
 .nx-about-path figcaption { display: flex; justify-content: space-between; margin-top: 8px; font-weight: 700; }
 .nx-about-page .nx-about-ink { margin-top: 26px; color: var(--text-primary); font-size: clamp(1.15rem, 1.8vw, 1.45rem); line-height: 2; }
 .nx-about-ink span { opacity: clamp(.16, (var(--p, 0) * (var(--count) + 6) - var(--i)) / 6, 1); }
@@ -173,37 +177,47 @@
 .nx-about-value {
   display: grid; grid-template-columns: 40px 1fr 1.2fr; gap: 28px; align-items: center; padding: 34px 20px;
   border-top: 1px solid var(--border);
-  background: linear-gradient(var(--primary), var(--primary)) no-repeat bottom / 100% 0%;
+  background: linear-gradient(var(--powder-blue), var(--powder-blue)) no-repeat top / 100% 0%;
   transition: background-size .5s var(--ease), color .3s;
 }
 .nx-about-value:last-child { border-bottom: 1px solid var(--border); }
 .nx-about-value h3 { font-size: clamp(1.3rem, 2.4vw, 2rem); font-weight: 800; }
 .nx-about-value svg { color: var(--primary); transition: color .3s, rotate .5s var(--ease); }
 .nx-about-value p { transition: color .3s; }
-.nx-about-value:hover { background-size: 100% 100%; color: #fff; }
-.nx-about-value:hover :is(p, svg) { color: #fff; }
+.nx-about-value:hover { background-size: 100% 100%; color: var(--navy); }
+.nx-about-value:hover :is(p, svg) { color: var(--navy); }
 .nx-about-value:hover svg { rotate: -10deg; }
 
 /* ---------- approach: a line that fills and lights each stage ---------- */
 .nx-about-approach-copy p { margin-block: 22px 28px; }
-.nx-about-pillars { position: relative; }
+.nx-about-pillars { position: relative; direction: ltr; }
 .nx-about-pillars::before, .nx-about-pillars::after {
-  content: ""; position: absolute; top: 26px; bottom: 60px; inset-inline-start: 25px; width: 3px; background: var(--border);
+  content: ""; position: absolute; top: 26px; bottom: 60px; left: 25px; width: 3px; background: var(--border);
 }
 .nx-about-pillars::after { background: var(--primary); transform-origin: top; transform: scaleY(var(--p, 0)); }
 .nx-about-pillar {
   --on: clamp(0, (var(--p, 0) - var(--at)) * 8 + .1, 1);
-  position: relative; z-index: 1; display: grid; grid-template-columns: 54px 1fr; column-gap: 24px; padding-bottom: 56px;
+  position: relative; z-index: 1; display: grid; grid-template-columns: 54px minmax(0, 1fr); column-gap: 24px; padding-bottom: 56px;
+  direction: ltr;
 }
 .nx-about-pillar-icon {
-  grid-row: span 2; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+  grid-column: 1; grid-row: 1 / span 2; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
   border: 2px solid var(--primary);
   background: color-mix(in srgb, var(--primary) calc(var(--on) * 100%), var(--background));
   color: color-mix(in srgb, #fff calc(var(--on) * 100%), var(--primary));
   scale: calc(.9 + var(--on) * .1);
 }
-.nx-about-pillar h3, .nx-about-pillar p { opacity: calc(.35 + var(--on) * .65); }
-.nx-about-pillar h3 { align-self: center; font-size: 1.5rem; font-weight: 800; }
+.nx-about-pillar h3, .nx-about-pillar p { grid-column: 2; opacity: calc(.35 + var(--on) * .65); }
+.nx-about-pillar h3 { grid-row: 1; align-self: center; font-size: 1.5rem; font-weight: 800; text-align: left; }
+.nx-about-pillar p { grid-row: 2; text-align: left; }
+
+/* RTL mirrors the pillars physically: icons and rail on the right, copy on the left. */
+[dir="rtl"] .nx-about-pillars::before,
+[dir="rtl"] .nx-about-pillars::after { left: auto; right: 25px; }
+[dir="rtl"] .nx-about-pillar { grid-template-columns: minmax(0, 1fr) 54px; }
+[dir="rtl"] .nx-about-pillar-icon { grid-column: 2; }
+[dir="rtl"] .nx-about-pillar h3,
+[dir="rtl"] .nx-about-pillar p { grid-column: 1; direction: rtl; text-align: right; }
 
 /* ---------- closing: the arch from the hero, opening to full width ---------- */
 .nx-about-cta-arch {

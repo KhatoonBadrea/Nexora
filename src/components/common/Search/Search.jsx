@@ -62,7 +62,8 @@ export default function Search() {
         course.title?.en,
         course.category?.ar,
         course.category?.en,
-        course.instructor,
+        course.instructor?.ar,
+        course.instructor?.en,
         course.level?.ar,
         course.level?.en,
       ].filter(Boolean);
@@ -447,9 +448,9 @@ export default function Search() {
           aria-label={t.placeholder}
           aria-expanded={isExpanded}
           className={`
-            flex h-12 w-12 items-center justify-center
+            flex h-9 w-9 items-center justify-center
             rounded-full border transition-all duration-200
-            lg:hidden active:scale-95
+            lg:hidden active:scale-95 sm:h-12 sm:w-12
             ${pillSurfaceClass}
             hover:border-[var(--primary)]
             hover:text-[var(--primary)]

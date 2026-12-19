@@ -53,9 +53,9 @@ export default function Categories() {
         </div>
 
         <div className="categories-footer">
-          <span>{isArabic ? "ستة مجالات، احتمالات بلا حدود" : "SIX FIELDS. ENDLESS POSSIBILITIES."}</span>
+          {/* <span>{isArabic ? "ستة مجالات، احتمالات بلا حدود" : "SIX FIELDS. ENDLESS POSSIBILITIES."}</span> */}
           <span className="categories-footer__rule" />
-          <span>{isArabic ? "ابدأ من هنا" : "START HERE"} ↗</span>
+          {/* <span>{isArabic ? "ابدأ من هنا" : "START HERE"} ↗</span> */}
         </div>
       </Container>
     </section>
